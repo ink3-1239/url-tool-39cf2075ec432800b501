@@ -1,0 +1,321 @@
+<div class="card">
+  <div class="icon">🔄</div>
+  <h2>文字列逆転＆逆翻訳ツール</h2>
+
+  <div class="input-group">
+    <textarea id="inputText" placeholder="文章や単語を入力してください" rows="3"></textarea>
+    <div class="button-row">
+      <button type="button" class="btn-primary" onclick="reverseText()">文字反転</button>
+      <button type="button" class="btn-accent" id="reverseTransBtn" onclick="reverseTranslate()">逆翻訳</button>
+      <button type="button" class="btn-reset" onclick="resetAll()">リセット</button>
+    </div>
+  </div>
+
+  <div class="result-box">
+    <span class="result-label">変換結果</span>
+    <div class="output-wrapper">
+      <div id="outputText" class="placeholder">ここに結果が表示されます</div>
+    </div>
+    <button type="button" id="copyBtn" class="btn-copy" onclick="copyResult()">結果をコピー</button>
+  </div>
+</div>
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .card {
+    background: #ffffff;
+    padding: 32px 24px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    max-width: 380px;
+    text-align: center;
+  }
+  .icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+  }
+  h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 20px;
+  }
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  textarea {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 15px;
+    font-family: inherit;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    outline: none;
+    resize: vertical;
+    min-height: 80px;
+    transition: all 0.2s ease;
+  }
+  textarea:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  }
+  .button-row {
+    display: flex;
+    gap: 6px;
+  }
+  button {
+    font-family: inherit;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .btn-primary {
+    flex: 1;
+    background: #6366f1;
+    color: #ffffff;
+    padding: 12px 6px;
+    font-size: 14px;
+  }
+  .btn-primary:hover {
+    background: #4f46e5;
+  }
+  .btn-accent {
+    flex: 1;
+    background: #8b5cf6;
+    color: #ffffff;
+    padding: 12px 6px;
+    font-size: 14px;
+  }
+  .btn-accent:hover {
+    background: #7c3aed;
+  }
+  .btn-reset {
+    flex: 1;
+    background: #e2e8f0;
+    color: #475569;
+    padding: 12px 6px;
+    font-size: 14px;
+  }
+  .btn-reset:hover {
+    background: #cbd5e1;
+    color: #1e293b;
+  }
+  .result-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px;
+    text-align: left;
+  }
+  .result-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #94a3b8;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .output-wrapper {
+    min-height: 44px;
+    max-height: 200px;
+    overflow-y: auto;
+    word-break: break-all;
+    white-space: pre-wrap;
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+    display: block;
+    margin-bottom: 12px;
+  }
+  .placeholder {
+    color: #cbd5e1;
+    font-size: 14px;
+    font-weight: normal;
+  }
+  .process-detail {
+    display: block;
+    font-size: 12px;
+    font-weight: normal;
+    color: #64748b;
+    margin-top: 10px;
+    border-top: 1px dashed #cbd5e1;
+    padding-top: 8px;
+    line-height: 1.4;
+  }
+  .btn-copy {
+    width: 100%;
+    background: #10b981;
+    color: #ffffff;
+    padding: 10px;
+    font-size: 14px;
+  }
+  .btn-copy:hover {
+    background: #059669;
+  }
+</style>
+
+<script>
+  window.reverseText = function() {
+    try {
+      var input = document.getElementById('inputText');
+      var output = document.getElementById('outputText');
+      if (!input || !output) return;
+
+      var val = input.value;
+      if (!val || val.trim() === '') {
+        window.resetAll();
+        return;
+      }
+
+      output.classList.remove('placeholder');
+      output.textContent = Array.from(val).reverse().join('');
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  window.reverseTranslate = async function() {
+    var input = document.getElementById('inputText');
+    var output = document.getElementById('outputText');
+    var btn = document.getElementById('reverseTransBtn');
+    if (!input || !output || !btn) return;
+
+    var val = input.value.trim();
+    if (!val) {
+      window.resetAll();
+      return;
+    }
+
+    var originalBtnText = btn.textContent;
+    btn.textContent = '処理中...';
+    btn.disabled = true;
+    output.classList.remove('placeholder');
+    output.textContent = '順次処理中...';
+
+    try {
+      // 句点や改行で文章を分割
+      var sentences = val.split(/(?<=[。\n\?!！？])/).filter(function(s) { return s.trim().length > 0; });
+      if (sentences.length === 0) sentences = [val];
+
+      var translatedResults = [];
+      var arabicDetails = [];
+
+      for (var i = 0; i < sentences.length; i++) {
+        var sentence = sentences[i].trim();
+        if (!sentence) continue;
+
+        // 1. 日本語 → アラビア語
+        var url1 = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl=ar&dt=t&q=' + encodeURIComponent(sentence);
+        var res1 = await fetch(url1);
+        var data1 = await res1.json();
+        var arabicText = '';
+        if (data1 && data1[0]) {
+          arabicText = data1[0].map(function(item) { return item[0] || ''; }).join('');
+        }
+
+        // 2. アラビア語文字列を文字単位で完全反転
+        var reversedArabic = Array.from(arabicText).reverse().join('');
+
+        // 3. 反転アラビア語 → 日本語
+        var url2 = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=ja&dt=t&q=' + encodeURIComponent(reversedArabic);
+        var res2 = await fetch(url2);
+        var data2 = await res2.json();
+        var finalJa = '';
+        if (data2 && data2[0]) {
+          finalJa = data2[0].map(function(item) { return item[0] || ''; }).join('');
+        }
+
+        translatedResults.push(finalJa || '（変換不能）');
+        arabicDetails.push(arabicText + ' ➔ ' + reversedArabic);
+      }
+
+      // 結果の結合表示
+      output.innerHTML = translatedResults.join(' ') + 
+        '<span class="process-detail"><b>【変換プロセス】</b><br>' + arabicDetails.join('<br>') + '</span>';
+    } catch (e) {
+      output.textContent = '翻訳処理中にエラーが発生しました。ネット接続を確認してください。';
+      console.error(e);
+    } finally {
+      btn.textContent = originalBtnText;
+      btn.disabled = false;
+    }
+  };
+
+  window.resetAll = function() {
+    try {
+      var input = document.getElementById('inputText');
+      var output = document.getElementById('outputText');
+      if (input) {
+        input.value = '';
+      }
+      if (output) {
+        output.textContent = 'ここに結果が表示されます';
+        output.classList.add('placeholder');
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  window.copyResult = function() {
+    try {
+      var output = document.getElementById('outputText');
+      if (!output || output.classList.contains('placeholder')) return;
+
+      var textToCopy = output.innerText || output.textContent;
+      if (!textToCopy) return;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy).then(showCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+
+      function fallbackCopy() {
+        var textArea = document.createElement("textarea");
+        textArea.value = textToCopy;
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+          document.execCommand('copy');
+          showCopied();
+        } catch (err) {}
+        document.body.removeChild(textArea);
+      }
+
+      function showCopied() {
+        var copyBtn = document.getElementById('copyBtn');
+        if (!copyBtn) return;
+        copyBtn.textContent = '✓ コピーしました！';
+        copyBtn.style.background = '#059669';
+
+        setTimeout(function() {
+          copyBtn.textContent = '結果をコピー';
+          copyBtn.style.background = '#10b981';
+        }, 1500);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+</script>
