@@ -259,6 +259,14 @@
     .burst-switch input { accent-color: #ffcf00; width: 15px; height: 15px; }
     .burst-switch small { color: #aaa; font-size: 10px; }
     .nico-notice { color: #999; font-size: 9px; margin-top: 5px; }
+    .nico-tools { left: auto; right: 14px; top: 48px; width: auto; max-width: none; padding: 0; border: 0; background: transparent; box-shadow: none; opacity: 1; }
+    .nico-tools-compact { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+    .burst-compact { display: flex; align-items: center; gap: 4px; padding: 6px 8px; color: #fff; background: rgba(18,18,18,.86); border: 1px solid #555; border-radius: 4px; font-size: 10px; cursor: pointer; }
+    .burst-compact input { accent-color: #ffcf00; width: 13px; height: 13px; }
+    #nicoSettings { color: #ddd; background: rgba(18,18,18,.86); border: 1px solid #555; border-radius: 4px; padding: 6px 9px; font-size: 10px; cursor: pointer; }
+    .nico-tools-panel { display: none; width: min(670px, calc(100vw - 28px)); margin-top: 6px; padding: 9px 10px; background: rgba(18,18,18,.94); border: 1px solid #666; border-radius: 5px; box-shadow: 0 4px 18px #0008; }
+    .nico-tools.open .nico-tools-panel { display: block; }
+    .nico-burst-help { color: #aaa; font-size: 9px; margin-top: 5px; }
     body.theme-nico .composer { background: #1b1b1b; border-top-color: #444; }
     body.theme-nico #send { color: #111; background: #ffcf00; }
     body.theme-nico #text::placeholder { color: #888; }
@@ -337,13 +345,19 @@
       <div id="nicoVideoLayer" aria-label="動画背景"></div>
       <div id="nicoStage" aria-live="polite"></div>
       <div id="nicoTools" class="nico-tools">
-        <div class="nico-tools-title">動画背景 / コメント増殖</div>
-        <div class="nico-tools-row">
-          <input id="nicoUrl" type="url" placeholder="YouTube・ニコニコ・mp4のURL">
-          <button id="nicoLoad" type="button">動画を読み込む</button>
+        <div class="nico-tools-compact">
+          <label class="burst-compact"><input id="nicoBurst" type="checkbox"><span>増殖</span></label>
+          <button id="nicoSettings" type="button">⚙ 動画設定</button>
         </div>
-        <label class="burst-switch"><input id="nicoBurst" type="checkbox"><span>コメント増殖 ON</span><small>（画面だけに75種類のコメントが流れます）</small></label>
-        <div id="nicoNotice" class="nico-notice">動画URLを入力すると背景で再生します。自動再生できない場合は動画側をタップしてください。</div>
+        <div id="nicoToolsPanel" class="nico-tools-panel">
+          <div class="nico-tools-title">動画背景 / コメント増殖</div>
+          <div class="nico-tools-row">
+            <input id="nicoUrl" type="url" placeholder="YouTube・ニコニコ・mp4のURL">
+            <button id="nicoLoad" type="button">動画を読み込む</button>
+          </div>
+          <div class="nico-burst-help">増殖ON：画面だけに75種類の定番コメントが流れます。</div>
+          <div id="nicoNotice" class="nico-notice">動画URLを入力すると背景で再生します。</div>
+        </div>
       </div>
     </section>
     <section id="spaceView" class="view"><div id="spaceStage" aria-live="polite"></div></section>
@@ -357,7 +371,6 @@
     </div>
     <div id="decorNico" class="theme-decor">
       <div class="nico-topline"><b>ニコニコ生放送</b><span>コメントビューア</span><em>● LIVE</em></div>
-      <div class="nico-watermark">niconico</div>
       <div class="nico-controls"><span>◀</span><span>▶</span><span class="nico-progress"></span><span>🔊</span><span>⚙</span></div>
     </div>
     <div id="decorRetro" class="theme-decor">
@@ -557,6 +570,7 @@
           layer.appendChild(frame);
           $("nicoNotice").textContent = "URLを背景フレームに読み込み中。サイト側の埋め込み許可が必要です。";
         }
+        $("nicoTools").classList.remove("open");
       }
 
       function spawnSpaceTarget(m) {
@@ -699,6 +713,7 @@
         try { localStorage.setItem("chat_tools_name", nameInput.value.trim()); } catch (_) {}
       });
       $("reconnect").addEventListener("click", connect);
+      $("nicoSettings").addEventListener("click", () => $("nicoTools").classList.toggle("open"));
       $("nicoLoad").addEventListener("click", loadNicoVideo);
       $("nicoUrl").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); loadNicoVideo(); } });
       $("nicoBurst").addEventListener("change", (event) => { if (event.target.checked) startBurst(); else stopBurst(); });
@@ -725,6 +740,6 @@
       connect();
     })();
   </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69d25df0cb0f605',t:'MTc5NzI1MDY3Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69d25df0cb0f605',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69d2ff6484bd764',t:'MTc5NzI1MTA4NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69d2ff6484bd764',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
 </html>
