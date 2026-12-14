@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>テーマ切替チャット</title>
+  <style>
+    :root {
+      --bg: #0e1016;
+      --panel: #141823;
+      --panel2: #171b26;
+      --line: #292f40;
+      --text: #e8eef5;
+      --muted: #8b94a6;
+      --accent: #00ffff;
+      --mine: #10303a;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background .3s, color .3s;
+    }
+    header {
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: .95rem; color: var(--accent); white-space: nowrap; }
+    #status { color: #ff8b8b; font-size: .72rem; white-space: nowrap; }
+    #status.connected { color: #6fe3a0; }
+    .theme-tabs { display: flex; gap: 5px; margin-left: auto; flex-wrap: wrap; }
+    .theme-tab, #reconnect, #send, .aa-button {
+      font: inherit;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .theme-tab {
+      padding: 6px 9px;
+      color: var(--text);
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      font-size: .72rem;
+    }
+    .theme-tab.active { color: #061a20; background: var(--accent); border-color: var(--accent); font-weight: bold; }
+    #reconnect {
+      padding: 6px 9px;
+      color: var(--text);
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      font-size: .72rem;
+    }
+    #app { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+    .view { position: absolute; inset: 0; display: none; overflow: hidden; }
+    .view.active { display: block; }
+    #log {
+      height: 100%;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .message {
+      max-width: min(700px, 92%);
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 11px;
+      animation: appear .18s ease-out;
+    }
+    .message.mine { align-self: flex-end; background: var(--mine); border-color: #1d5666; }
+    .message .who { color: #ffd76a; font-size: .72rem; margin-bottom: 3px; }
+    .message .body { white-space: pre-wrap; word-break: break-word; line-height: 1.5; font-size: .9rem; }
+    .message .time { color: #687286; font-size: .64rem; margin-top: 4px; }
+    .system { align-self: center; color: var(--muted); font-size: .74rem; padding: 4px; }
+    .composer {
+      z-index: 20;
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      padding: 8px 12px;
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    input, textarea, button { font: inherit; }
+    input, textarea {
+      min-width: 0;
+      color: var(--text);
+      background: color-mix(in srgb, var(--bg) 85%, white 5%);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 10px;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--accent); }
+    #name { flex: 0 1 135px; }
+    #text { flex: 1 1 260px; resize: vertical; min-height: 40px; max-height: 130px; }
+    #send { color: #061a20; background: var(--accent); border: 0; padding: 10px 16px; font-weight: bold; min-height: 40px; }
+    #send:disabled, #reconnect:disabled { opacity: .45; cursor: default; }
+    #aaBar { display: none; width: 100%; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
+    #aaBar.show { display: flex; }
+    .aa-button { flex: 0 0 auto; color: #ddd; background: #222; border: 1px solid #555; padding: 5px 8px; font-size: .73rem; }
+    .aa-button:hover { background: #444; }
+
+    /* 2ちゃんねる風 */
+    body.theme-2ch { --bg: #f4f4f4; --panel: #e8e8e8; --panel2: #fff; --line: #bbb; --text: #111; --muted: #666; --accent: #07569b; --mine: #e6f0ff; font-family: Arial, "MS PGothic", sans-serif; }
+    body.theme-2ch header { border-bottom: 3px solid #07569b; }
+    body.theme-2ch h1 { color: #07569b; }
+    body.theme-2ch .message { border-radius: 2px; box-shadow: 1px 1px 0 #aaa; }
+    body.theme-2ch .message .who { color: #008000; }
+    body.theme-2ch #aaBar.show { background: #ddd; }
+    body.theme-2ch .aa-button { color: #111; background: #f8f8f8; border-color: #999; font-family: monospace; }
+
+    /* ニコニコ動画風 */
+    body.theme-nico { --bg: #111; --panel: #171717; --panel2: #222; --line: #333; --text: #fff; --muted: #aaa; --accent: #f6c400; --mine: #222; }
+    body.theme-nico #nicoView { background: #080808; }
+    #nicoView::before { content: "COMMENT STREAM"; position: absolute; inset: 45% auto auto 50%; transform: translate(-50%, -50%); color: #333; font: bold clamp(18px, 5vw, 42px)/1 monospace; letter-spacing: .1em; }
+    #nicoStage { position: absolute; inset: 0; overflow: hidden; }
+    .nico-comment {
+      position: absolute;
+      z-index: 2;
+      left: 105%;
+      white-space: nowrap;
+      color: #fff;
+      font: bold clamp(16px, 2.2vw, 28px)/1.2 Arial, sans-serif;
+      text-shadow: 2px 2px 0 #000, -1px -1px 0 #000;
+      pointer-events: none;
+      animation: nico-slide var(--duration) linear forwards;
+    }
+    .nico-comment.mine { color: #ffe900; }
+    .nico-comment.bot { color: #ff82c8; }
+    @keyframes nico-slide { from { transform: translateX(0); } to { transform: translateX(-220vw); } }
+
+    /* レトロゲーム風 */
+    body.theme-retro { --bg: #080808; --panel: #111; --panel2: #101010; --line: #ddd; --text: #fff; --muted: #aaa; --accent: #fff; --mine: #222; font-family: "Courier New", monospace; }
+    body.theme-retro::after { content: ""; position: fixed; inset: 0; z-index: 30; pointer-events: none; background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(255,255,255,.06) 4px); mix-blend-mode: screen; }
+    body.theme-retro header { border-bottom: 2px solid #fff; }
+    body.theme-retro h1, body.theme-retro .theme-tab.active { color: #000; background: #fff; }
+    body.theme-retro .message { border: 1px solid #fff; border-radius: 0; box-shadow: 4px 4px 0 #555; }
+    body.theme-retro .message .who { color: #fff; text-decoration: underline; }
+    body.theme-retro input, body.theme-retro textarea, body.theme-retro button { border-radius: 0; border-color: #fff; }
+
+    /* シンプル */
+    body.theme-simple { --bg: #fff; --panel: #fff; --panel2: #fff; --line: #111; --text: #111; --muted: #666; --accent: #d40000; --mine: #fff2f2; }
+    body.theme-simple header { border-bottom: 3px solid #d40000; }
+    body.theme-simple h1 { color: #d40000; }
+    body.theme-simple .message { border-radius: 2px; border-left: 4px solid #111; }
+    body.theme-simple .message.mine { border-left-color: #d40000; }
+    body.theme-simple #send { color: #fff; background: #d40000; }
+
+    /* 宇宙風 */
+    body.theme-space { --bg: #030518; --panel: rgba(5, 8, 35, .88); --panel2: rgba(12, 18, 62, .88); --line: #334694; --text: #eaf2ff; --muted: #8995cb; --accent: #63f6ff; --mine: rgba(24, 92, 130, .8); }
+    body.theme-space #spaceView { background: radial-gradient(circle at 74% 30%, #332264 0 2px, transparent 3px), radial-gradient(circle at 22% 68%, #284f91 0 2px, transparent 3px), radial-gradient(circle at 55% 45%, #fff 0 1px, transparent 2px), linear-gradient(145deg, #020313, #080d2d 60%, #160b31); background-size: 260px 210px, 340px 290px, 180px 160px, auto; }
+    #spaceView::before { content: "✦"; position: absolute; top: 9%; left: 14%; color: #9be8ff; font-size: 50px; opacity: .6; animation: twinkle 2.5s infinite alternate; }
+    #spaceView::after { content: "◉"; position: absolute; right: 10%; bottom: 14%; color: #e6a86c; font-size: 74px; opacity: .3; filter: blur(1px); }
+    #spaceStage { position: absolute; inset: 0; overflow: hidden; }
+    .space-target {
+      position: absolute;
+      z-index: 3;
+      max-width: min(280px, 60vw);
+      padding: 7px 10px;
+      color: #fff;
+      background: rgba(18, 29, 85, .85);
+      border: 1px solid #6d8eff;
+      border-radius: 14px;
+      box-shadow: 0 0 16px #386cff88;
+      font-size: .82rem;
+      line-height: 1.3;
+      animation: drift 9s ease-in-out infinite alternate;
+      cursor: crosshair;
+    }
+    .space-target .target-name { display: block; color: #7bf7ff; font-size: .66rem; margin-bottom: 2px; }
+    .space-target.hit { animation: hit .45s ease-out forwards; pointer-events: none; }
+    .space-shot {
+      position: absolute;
+      z-index: 6;
+      bottom: -40px;
+      left: 50%;
+      max-width: min(330px, 72vw);
+      padding: 8px 12px;
+      color: #fff;
+      background: #087e98;
+      border: 1px solid #8cffff;
+      border-radius: 9px;
+      box-shadow: 0 0 10px #3ff, 0 0 28px #1cf;
+      font-size: .84rem;
+      pointer-events: none;
+      animation: shoot 1.6s cubic-bezier(.2,.8,.3,1) forwards;
+    }
+    .space-laser { position: absolute; z-index: 5; left: 50%; bottom: 0; width: 3px; height: 100%; background: linear-gradient(transparent, #80ffff); box-shadow: 0 0 12px #0ff; transform-origin: bottom; animation: laser .55s ease-out forwards; pointer-events: none; }
+    @keyframes drift { from { transform: translate(0, 0) rotate(-2deg); } to { transform: translate(45px, -35px) rotate(2deg); } }
+    @keyframes shoot { from { transform: translate(-50%, 0) scale(.7); opacity: 0; } 15% { opacity: 1; } to { transform: translate(-50%, -105vh) scale(1.05); opacity: 0; } }
+    @keyframes laser { from { opacity: 0; transform: scaleX(.5); } 25% { opacity: 1; } to { opacity: 0; transform: scaleX(2); } }
+    @keyframes hit { to { transform: scale(1.8) rotate(12deg); opacity: 0; filter: brightness(3); } }
+    @keyframes twinkle { to { opacity: .15; transform: scale(.7) rotate(45deg); } }
+    @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+
+    /* ---------- テーマ専用の細部 ---------- */
+    #themeDecoration { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+    .theme-decor { display: none; position: absolute; inset: 0; }
+    body.theme-2ch #decor2ch, body.theme-nico #decorNico, body.theme-retro #decorRetro, body.theme-simple #decorSimple, body.theme-space #decorSpace { display: block; }
+    #normalView, #nicoView, #spaceView { z-index: 1; }
+
+    /* 2ch: 青い掲示板の上部・レス番号・AA入力欄 */
+    body.theme-2ch #normalView { background: #f4f4f4; }
+    body.theme-2ch #log { counter-reset: response; padding: 64px 20px 20px; gap: 2px; }
+    body.theme-2ch .message { counter-increment: response; position: relative; width: 100%; max-width: 920px; padding: 7px 12px 7px 54px; background: transparent; border: 0; border-bottom: 1px solid #ddd; border-radius: 0; box-shadow: none; animation: none; }
+    body.theme-2ch .message::before { content: counter(response) " ："; position: absolute; left: 8px; top: 9px; color: #777; font: 12px monospace; }
+    body.theme-2ch .message .who { display: inline; color: #008000; font-size: .78rem; font-weight: bold; }
+    body.theme-2ch .message .who::after { content: "："; color: #008000; }
+    body.theme-2ch .message .body { display: inline; font-size: .88rem; line-height: 1.65; }
+    body.theme-2ch .message .time { display: inline; margin-left: 9px; color: #777; font: 10px monospace; }
+    body.theme-2ch .message.mine { background: #eef6ff; }
+    body.theme-2ch .message.system { display: none; }
+    .board-mast { position: absolute; top: 12px; left: 18px; right: 18px; display: flex; align-items: baseline; gap: 16px; padding-bottom: 7px; border-bottom: 2px solid #07569b; color: #07569b; font-size: 12px; }
+    .board-mast b { font-size: 18px; }
+    .board-mast span { color: #777; }
+    .board-mast i { margin-left: auto; color: #999; font-size: 10px; }
+    .board-rules { position: absolute; top: 45px; left: 20px; color: #777; font-size: 10px; }
+    .board-stamp { position: absolute; right: 35px; bottom: 22px; color: #07569b; border: 1px solid #07569b; padding: 5px 8px; opacity: .18; transform: rotate(-12deg); font: bold 10px/1.1 monospace; }
+    body.theme-2ch .composer { background: #e8e8e8; border-top: 1px solid #aaa; }
+    body.theme-2ch #aaBar.show { padding: 3px 0 5px; }
+
+    /* ニコニコ: 動画プレイヤーの枠・ライブ表示・再生バー */
+    body.theme-nico #nicoView { background: #0b0b0b; border: 1px solid #333; }
+    body.theme-nico header { background: #1b1b1b; border-bottom-color: #3a3a3a; }
+    body.theme-nico h1::before { content: "◆ "; color: #ffcf00; }
+    body.theme-nico .nico-topline { position: absolute; top: 15px; left: 20px; right: 20px; z-index: 1; display: flex; gap: 15px; color: #ddd; font-size: 12px; }
+    body.theme-nico .nico-topline b { color: #ffcf00; font-size: 15px; }
+    body.theme-nico .nico-topline span { color: #999; }
+    body.theme-nico .nico-topline em { margin-left: auto; color: #ff6172; font-style: normal; font-size: 10px; }
+    body.theme-nico .nico-watermark { position: absolute; z-index: 1; left: 50%; top: 44%; transform: translate(-50%, -50%); color: #222; font: bold 72px Arial; letter-spacing: -.08em; }
+    body.theme-nico .nico-controls { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 12px; padding: 10px 15px; background: linear-gradient(transparent, #111); color: #ddd; font-size: 12px; }
+    .nico-progress { height: 3px; flex: 1; background: linear-gradient(90deg, #f1c400 35%, #555 35%); }
+    #nicoVideoLayer { position: absolute; inset: 0; z-index: 0; background: #080808; overflow: hidden; }
+    #nicoVideoLayer video, #nicoVideoLayer iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+    #nicoVideoLayer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.3), transparent 35%, rgba(0,0,0,.35)); pointer-events: none; }
+    #nicoStage { z-index: 2; }
+    .nico-tools { position: absolute; z-index: 8; top: 52px; left: 18px; right: 18px; max-width: 670px; padding: 9px 10px; color: #ddd; background: rgba(18,18,18,.86); border: 1px solid #555; border-radius: 5px; box-shadow: 0 4px 18px #0008; pointer-events: auto; opacity: .9; transition: opacity .2s; }
+    .nico-tools:hover, .nico-tools:focus-within { opacity: 1; }
+    .nico-tools-title { color: #ffcf00; font-size: 11px; font-weight: bold; margin-bottom: 6px; }
+    .nico-tools-row { display: flex; gap: 6px; }
+    .nico-tools-row input { flex: 1; min-width: 0; color: #fff; background: #090909; border-color: #666; padding: 7px 9px; border-radius: 3px; font-size: 11px; }
+    .nico-tools-row button { color: #111; background: #ffcf00; border: 0; border-radius: 3px; padding: 7px 10px; font-size: 11px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .burst-switch { display: flex; align-items: center; gap: 7px; margin-top: 7px; color: #fff; font-size: 11px; cursor: pointer; }
+    .burst-switch input { accent-color: #ffcf00; width: 15px; height: 15px; }
+    .burst-switch small { color: #aaa; font-size: 10px; }
+    .nico-notice { color: #999; font-size: 9px; margin-top: 5px; }
+    body.theme-nico .composer { background: #1b1b1b; border-top-color: #444; }
+    body.theme-nico #send { color: #111; background: #ffcf00; }
+    body.theme-nico #text::placeholder { color: #888; }
+
+    /* レトロゲーム: CRT枠・スコア・ピクセル風の情報表示 */
+    body.theme-retro #normalView { background: #000; }
+    body.theme-retro #log { padding: 74px 7% 55px; }
+    body.theme-retro .message { max-width: 860px; padding: 10px 14px; border-bottom: 1px dashed #777; background: transparent; border-radius: 0; box-shadow: none; animation: none; }
+    body.theme-retro .message .who, body.theme-retro .message .body, body.theme-retro .message .time { color: #fff; font-family: "Courier New", monospace; text-shadow: 2px 0 #555; }
+    body.theme-retro .message .who::before { content: "["; }
+    body.theme-retro .message .who::after { content: "]"; }
+    body.theme-retro .message.mine { background: #1c1c1c; }
+    .retro-frame { position: absolute; inset: 13px; border: 2px solid #fff; box-shadow: inset 0 0 0 5px #000, inset 0 0 0 7px #777; }
+    .retro-frame::before, .retro-frame::after { content: ""; position: absolute; width: 24px; height: 24px; border-color: #fff; border-style: solid; }
+    .retro-frame::before { top: -2px; left: -2px; border-width: 5px 0 0 5px; }
+    .retro-frame::after { right: -2px; bottom: -2px; border-width: 0 5px 5px 0; }
+    .retro-header { position: absolute; top: 25px; left: 35px; color: #fff; font: bold 18px monospace; letter-spacing: .12em; }
+    .retro-header span { margin-left: 20px; color: #aaa; font-size: 11px; }
+    .retro-score { position: absolute; top: 27px; right: 36px; color: #fff; font: 11px/1.5 monospace; text-align: right; }
+    .retro-prompt { position: absolute; left: 36px; bottom: 22px; color: #fff; font: 11px monospace; animation: retroblink 1s steps(2,end) infinite; }
+    @keyframes retroblink { 50% { opacity: .25; } }
+    body.theme-retro .composer { background: #000; border-top: 2px solid #fff; padding-left: 7%; padding-right: 7%; }
+    body.theme-retro #send { color: #000; background: #fff; }
+
+    /* シンプル: 余白・赤いライン・情報量を絞ったレイアウト */
+    body.theme-simple #normalView { background: #fff; }
+    body.theme-simple #log { width: min(900px, 100%); margin: 0 auto; padding: 42px 30px 30px; }
+    body.theme-simple .message { width: 100%; max-width: 100%; background: #fff; border: 0; border-left: 3px solid #111; border-radius: 0; box-shadow: none; padding: 13px 15px; }
+    body.theme-simple .message.mine { border-left-color: #d40000; background: #fff8f8; }
+    body.theme-simple .message .who { color: #d40000; font-weight: 700; }
+    .simple-rail { position: absolute; left: max(16px, calc(50% - 450px)); top: 30px; bottom: 30px; width: 1px; background: #d40000; opacity: .16; }
+    .simple-dot { position: absolute; left: max(12px, calc(50% - 454px)); top: 44px; width: 9px; height: 9px; background: #d40000; border-radius: 50%; }
+    .simple-label { position: absolute; right: 25px; top: 23px; color: #999; font: 10px monospace; letter-spacing: .2em; }
+    body.theme-simple .composer { justify-content: center; }
+    body.theme-simple .composer > input, body.theme-simple .composer > textarea { max-width: 360px; }
+
+    /* 宇宙: HUD・船・照準を追加し、コメントをゲーム画面として見せる */
+    body.theme-space #spaceView { border: 1px solid #31458b; }
+    body.theme-space .space-hud-top { position: absolute; z-index: 2; top: 17px; left: 20px; right: 20px; display: flex; justify-content: space-between; color: #72e6ff; font: 10px monospace; letter-spacing: .12em; opacity: .85; }
+    body.theme-space .space-hud-top span { color: #8a96d1; }
+    body.theme-space .space-reticle { position: absolute; z-index: 2; top: 50%; left: 50%; color: #8dfaff; font: 42px monospace; transform: translate(-50%, -50%); opacity: .35; }
+    body.theme-space .space-ship { position: absolute; z-index: 4; bottom: 18px; left: 50%; color: #8fffff; font-size: 30px; transform: translateX(-50%); filter: drop-shadow(0 0 10px #2ff); }
+    body.theme-space .space-hud-bottom { position: absolute; z-index: 7; bottom: 14px; left: 17px; right: 17px; display: flex; justify-content: space-between; color: #72e6ff; font: 10px monospace; letter-spacing: .1em; }
+    body.theme-space .space-hud-bottom span { color: #9ca7de; }
+    body.theme-space .space-hud-bottom b:last-child { color: #7affbc; }
+    body.theme-space .composer { background: rgba(5, 8, 35, .93); border-top-color: #334694; }
+    body.theme-space #send { color: #021923; background: #63f6ff; box-shadow: 0 0 12px #2ff8; }
+    body.theme-space #text { border-color: #4264c0; box-shadow: inset 0 0 20px #101b50; }
+    body.theme-space .space-target:hover { border-color: #fff; box-shadow: 0 0 25px #fff; }
+
+    @media (max-width: 760px) {
+      header { align-items: flex-start; }
+      .theme-tabs { order: 3; width: 100%; margin-left: 0; }
+      .theme-tab { flex: 1; padding: 7px 3px; font-size: .67rem; }
+      #reconnect { margin-left: auto; }
+    }
+  </style>
+</head>
+<body class="theme-simple">
+  <header>
+    <h1>テーマ切替チャット</h1>
+    <span id="status">接続中…</span>
+    <button id="reconnect" type="button">再接続</button>
+    <nav class="theme-tabs" aria-label="デザイン切替">
+      <button class="theme-tab" data-theme="2ch" type="button">2ちゃんねる</button>
+      <button class="theme-tab" data-theme="nico" type="button">ニコニコ</button>
+      <button class="theme-tab" data-theme="retro" type="button">レトロ</button>
+      <button class="theme-tab active" data-theme="simple" type="button">シンプル</button>
+      <button class="theme-tab" data-theme="space" type="button">宇宙</button>
+    </nav>
+  </header>
+
+  <main id="app">
+    <section id="normalView" class="view active"><div id="log" aria-live="polite"></div></section>
+    <section id="nicoView" class="view">
+      <div id="nicoVideoLayer" aria-label="動画背景"></div>
+      <div id="nicoStage" aria-live="polite"></div>
+      <div id="nicoTools" class="nico-tools">
+        <div class="nico-tools-title">動画背景 / コメント増殖</div>
+        <div class="nico-tools-row">
+          <input id="nicoUrl" type="url" placeholder="YouTube・ニコニコ・mp4のURL">
+          <button id="nicoLoad" type="button">動画を読み込む</button>
+        </div>
+        <label class="burst-switch"><input id="nicoBurst" type="checkbox"><span>コメント増殖 ON</span><small>（画面だけに75種類のコメントが流れます）</small></label>
+        <div id="nicoNotice" class="nico-notice">動画URLを入力すると背景で再生します。自動再生できない場合は動画側をタップしてください。</div>
+      </div>
+    </section>
+    <section id="spaceView" class="view"><div id="spaceStage" aria-live="polite"></div></section>
+  </main>
+
+  <div id="themeDecoration" aria-hidden="true">
+    <div id="decor2ch" class="theme-decor">
+      <div class="board-mast"><b>2ちゃんねる</b><span>掲示板　&gt;　雑談　&gt;　みんなのチャット</span><i>sage</i></div>
+      <div class="board-rules">このスレッドは自由に書き込めます　|　名無しさん歓迎　|　AA歓迎</div>
+      <div class="board-stamp">READ<br>ONLY?</div>
+    </div>
+    <div id="decorNico" class="theme-decor">
+      <div class="nico-topline"><b>ニコニコ生放送</b><span>コメントビューア</span><em>● LIVE</em></div>
+      <div class="nico-watermark">niconico</div>
+      <div class="nico-controls"><span>◀</span><span>▶</span><span class="nico-progress"></span><span>🔊</span><span>⚙</span></div>
+    </div>
+    <div id="decorRetro" class="theme-decor">
+      <div class="retro-frame"></div><div class="retro-header">CHAT QUEST <span>STAGE 01</span></div>
+      <div class="retro-score">SCORE&nbsp; <b>000000</b><br>PEOPLE&nbsp; <b>∞</b></div>
+      <div class="retro-prompt">&gt; INSERT MESSAGE_</div>
+    </div>
+    <div id="decorSimple" class="theme-decor">
+      <div class="simple-rail"></div><div class="simple-dot"></div><div class="simple-label">CONVERSATION / 01</div>
+    </div>
+    <div id="decorSpace" class="theme-decor">
+      <div class="space-hud-top">DEEP CHAT NETWORK <span>SECTOR 07 / ONLINE</span></div>
+      <div class="space-reticle">＋</div><div class="space-ship">▲</div>
+      <div class="space-hud-bottom">SHIELD <b>100%</b><span>WEAPON: WORD BEAM</span><b>READY</b></div>
+    </div>
+  </div>
+
+  <form class="composer" id="composer">
+    <div id="aaBar" aria-label="アスキーアート入力">
+      <button class="aa-button" type="button" data-aa="＼(^o^)／">＼(^o^)／</button>
+      <button class="aa-button" type="button" data-aa="(´・ω・`)">(´・ω・`)</button>
+      <button class="aa-button" type="button" data-aa="m9(^Д^)">m9(^Д^)</button>
+      <button class="aa-button" type="button" data-aa="乙">乙</button>
+      <button class="aa-button" type="button" data-aa=">>1">&gt;&gt;1</button>
+      <button class="aa-button" type="button" data-aa="(｀・ω・´)">(｀・ω・´)</button>
+      <button class="aa-button" type="button" data-aa="おつかれさま">おつ</button>
+    </div>
+    <input id="name" placeholder="名前" autocomplete="nickname">
+    <textarea id="text" placeholder="メッセージ（Enterで送信／Shift+Enterで改行）" rows="1"></textarea>
+    <button id="send" type="submit">送信</button>
+  </form>
+
+  <script>
+    (() => {
+      "use strict";
+      const WS_URL = "wss://knj48-ver-chatsystem.onrender.com";
+      const $ = (id) => document.getElementById(id);
+      const body = document.body;
+      const log = $("log");
+      const textInput = $("text");
+      const nameInput = $("name");
+      const sendButton = $("send");
+      const status = $("status");
+      const messages = [];
+      const seen = new Set();
+      const localShots = new Set();
+      let socket = null;
+      let reconnectTimer = null;
+      let retryCount = 0;
+      let currentTheme = "simple";
+      let burstTimer = null;
+      let videoElement = null;
+      let burstIndex = 0;
+      const NICO_COMMENTS = [
+        "ｗｗｗ", "wwww", "草", "大草原", "88888888", "888888888888", "おおおおお", "きたあああああ", "ｷﾀ━━━(ﾟ∀ﾟ)━━━!!", "すげえええええ",
+        "神", "神回", "名作", "ここすき", "わかる", "それな", "初見です", "うぽつ", "おつ", "GJ",
+        "ないす", "ナイス", "かわいい", "かっこいい", "やさしい", "癒やし", "！？", "！？！？", "どういうことだ", "なんだこれ",
+        "待ってた", "待ってました", "きたこれ", "これはすごい", "よくやった", "天才", "天才か", "天才すぎる", "最高", "最強",
+        "良いね", "好き", "好きすぎる", "泣いた", "笑った", "なるほど", "たしかに", "わかりやすい", "勉強になる", "貴重な映像",
+        "ここテストに出ます", "歴史的瞬間", "伝説", "伝説の始まり", "これは伸びる", "もっと評価されるべき", "コメント少なすぎ", "画質きれい", "音いいね", "音量注意",
+        "鳥肌", "鳥肌立った", "きれい", "かっけえ", "うますぎ", "速い", "深い", "平和", "なつかしい", "懐かしい",
+        "ここで止めるな", "ここから本番", "ラスト注意", "見入ってた", "また来ます"
+      ];
+
+      try { nameInput.value = localStorage.getItem("chat_tools_name") || ""; } catch (_) {}
+      try { currentTheme = localStorage.getItem("chat_theme") || "simple"; } catch (_) {}
+
+      function setStatus(text, connected) {
+        status.textContent = text;
+        status.classList.toggle("connected", Boolean(connected));
+      }
+
+      function escapeKey(m) { return `${m.timestamp || ""}|${m.sender || ""}|${m.text}`; }
+
+      function addSystem(text) {
+        const node = document.createElement("div");
+        node.className = "system";
+        node.textContent = text;
+        log.appendChild(node);
+      }
+
+      function addNormalMessage(m) {
+        const nearBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 60;
+        const node = document.createElement("article");
+        const myName = nameInput.value.trim() || "ゲスト";
+        node.className = "message" + (m.sender === myName ? " mine" : "");
+        const who = document.createElement("div");
+        who.className = "who";
+        who.textContent = m.sender || "ゲスト";
+        const text = document.createElement("div");
+        text.className = "body";
+        text.textContent = m.text;
+        const time = document.createElement("div");
+        time.className = "time";
+        if (m.timestamp) {
+          const d = new Date(m.timestamp);
+          time.textContent = Number.isNaN(d.getTime()) ? String(m.timestamp) : d.toLocaleTimeString("ja-JP");
+        }
+        node.append(who, text, time);
+        log.appendChild(node);
+        if (nearBottom) log.scrollTop = log.scrollHeight;
+      }
+
+      function renderNormal() {
+        log.innerHTML = "";
+        messages.forEach(addNormalMessage);
+        log.scrollTop = log.scrollHeight;
+      }
+
+      function spawnNico(m) {
+        const node = document.createElement("div");
+        const myName = nameInput.value.trim() || "ゲスト";
+        node.className = "nico-comment" + (m.sender === myName ? " mine" : "");
+        node.textContent = `${m.sender || "ゲスト"}：${m.text}`;
+        node.style.top = `${5 + Math.random() * 86}%`;
+        node.style.setProperty("--duration", `${7 + Math.random() * 8}s`);
+        $("nicoStage").appendChild(node);
+        setTimeout(() => node.remove(), 16000);
+      }
+
+      function spawnNicoText(text, mine = false) {
+        const node = document.createElement("div");
+        node.className = "nico-comment" + (mine ? " mine" : "");
+        node.textContent = text;
+        node.style.top = `${4 + Math.random() * 88}%`;
+        node.style.setProperty("--duration", `${6 + Math.random() * 8}s`);
+        $("nicoStage").appendChild(node);
+        setTimeout(() => node.remove(), 16000);
+      }
+
+      function startBurst() {
+        stopBurst();
+        for (let i = 0; i < 22; i++) {
+          setTimeout(() => {
+            if ($("nicoBurst").checked && currentTheme === "nico") {
+              spawnNicoText(NICO_COMMENTS[burstIndex++ % NICO_COMMENTS.length]);
+            }
+          }, i * 105);
+        }
+        burstTimer = setInterval(() => {
+          if (currentTheme !== "nico" || !$("nicoBurst").checked) return;
+          for (let i = 0; i < 3; i++) spawnNicoText(NICO_COMMENTS[burstIndex++ % NICO_COMMENTS.length]);
+        }, 1050);
+        $("nicoNotice").textContent = "コメント増殖中：75種類の定番コメントが画面だけに流れています。";
+      }
+
+      function stopBurst() {
+        if (burstTimer) clearInterval(burstTimer);
+        burstTimer = null;
+        if ($("nicoNotice")) $("nicoNotice").textContent = "動画URLを入力すると背景で再生します。自動再生できない場合は動画側をタップしてください。";
+      }
+
+      function videoIdFromUrl(url) {
+        try {
+          const u = new URL(url);
+          if (u.hostname.includes("youtube.com")) return u.searchParams.get("v") || u.pathname.split("/").filter(Boolean).pop();
+          if (u.hostname === "youtu.be") return u.pathname.slice(1);
+        } catch (_) {}
+        return null;
+      }
+
+      function nicoIdFromUrl(url) {
+        const match = String(url).match(/(?:watch\/|embed\/)([a-z]{2}\d+|so\d+)/i);
+        return match ? match[1] : null;
+      }
+
+      function loadNicoVideo() {
+        const raw = $("nicoUrl").value.trim();
+        if (!raw) { $("nicoNotice").textContent = "動画URLを入力してください。"; return; }
+        const layer = $("nicoVideoLayer");
+        layer.innerHTML = "";
+        videoElement = null;
+        const yt = videoIdFromUrl(raw);
+        const nico = nicoIdFromUrl(raw);
+        try { localStorage.setItem("nico_background_url", raw); } catch (_) {}
+        if (/\.(mp4|webm|ogg|m4v)(?:\?|$)/i.test(raw)) {
+          const video = document.createElement("video");
+          video.src = raw; video.autoplay = true; video.muted = true; video.loop = true; video.playsInline = true;
+          layer.appendChild(video); videoElement = video;
+          video.play().catch(() => {});
+          $("nicoNotice").textContent = "動画を背景で再生中（音声はミュート）。";
+        } else if (yt) {
+          const frame = document.createElement("iframe");
+          frame.src = `https://www.youtube.com/embed/${encodeURIComponent(yt)}?autoplay=1&mute=1&controls=0&loop=1&playlist=${encodeURIComponent(yt)}&playsinline=1`;
+          frame.allow = "autoplay; encrypted-media; picture-in-picture";
+          layer.appendChild(frame);
+          $("nicoNotice").textContent = "YouTube動画を背景で再生中（自動再生のためミュート）。";
+        } else if (nico) {
+          const frame = document.createElement("iframe");
+          frame.src = `https://embed.nicovideo.jp/watch/${encodeURIComponent(nico)}?autoplay=1&loop=1`;
+          frame.allow = "autoplay; fullscreen";
+          layer.appendChild(frame);
+          $("nicoNotice").textContent = "ニコニコ動画を背景で読み込み中。";
+        } else {
+          const frame = document.createElement("iframe");
+          frame.src = raw; frame.allow = "autoplay; fullscreen";
+          layer.appendChild(frame);
+          $("nicoNotice").textContent = "URLを背景フレームに読み込み中。サイト側の埋め込み許可が必要です。";
+        }
+      }
+
+      function spawnSpaceTarget(m) {
+        const node = document.createElement("div");
+        node.className = "space-target";
+        node.style.left = `${5 + Math.random() * 78}%`;
+        node.style.top = `${8 + Math.random() * 72}%`;
+        const who = document.createElement("span");
+        who.className = "target-name";
+        who.textContent = `TARGET / ${m.sender || "ゲスト"}`;
+        const text = document.createElement("span");
+        text.textContent = m.text;
+        node.append(who, text);
+        node.addEventListener("click", () => hitTarget(node));
+        $("spaceStage").appendChild(node);
+        setTimeout(() => node.remove(), 30000);
+      }
+
+      function hitTarget(target) {
+        target.classList.add("hit");
+        setTimeout(() => target.remove(), 500);
+      }
+
+      function spaceShoot(m) {
+        const laser = document.createElement("div");
+        laser.className = "space-laser";
+        $("spaceStage").appendChild(laser);
+        setTimeout(() => laser.remove(), 650);
+
+        const shot = document.createElement("div");
+        shot.className = "space-shot";
+        shot.textContent = `✦ ${m.text}`;
+        $("spaceStage").appendChild(shot);
+        setTimeout(() => shot.remove(), 1800);
+
+        const targets = [...$("spaceStage").querySelectorAll(".space-target:not(.hit)")];
+        if (targets.length) {
+          const target = targets[Math.floor(Math.random() * targets.length)];
+          setTimeout(() => hitTarget(target), 850);
+        }
+      }
+
+      function showTheme(theme) {
+        currentTheme = theme;
+        body.className = `theme-${theme}`;
+        document.querySelectorAll(".theme-tab").forEach((button) => {
+          button.classList.toggle("active", button.dataset.theme === theme);
+        });
+        $("normalView").classList.toggle("active", !["nico", "space"].includes(theme));
+        $("nicoView").classList.toggle("active", theme === "nico");
+        $("spaceView").classList.toggle("active", theme === "space");
+        $("aaBar").classList.toggle("show", theme === "2ch");
+        try { localStorage.setItem("chat_theme", theme); } catch (_) {}
+        if (["2ch", "retro", "simple"].includes(theme)) renderNormal();
+        if (theme === "nico") {
+          $("nicoStage").innerHTML = "";
+          messages.slice(-10).forEach(spawnNico);
+        }
+        if (theme === "space") {
+          $("spaceStage").innerHTML = "";
+          messages.slice(-10).forEach((m) => spawnSpaceTarget(m));
+        }
+        if (theme !== "nico") stopBurst();
+      }
+
+      function handle(raw) {
+        if (!raw || typeof raw.text !== "string") return;
+        const m = {
+          sender: raw.senderId || raw.name || "ゲスト",
+          text: raw.text,
+          timestamp: raw.timestamp || ""
+        };
+        const key = escapeKey(m);
+        if (seen.has(key)) return;
+        seen.add(key);
+        messages.push(m);
+        if (messages.length > 80) messages.shift();
+
+        const myName = nameInput.value.trim() || "ゲスト";
+        if (currentTheme === "nico") spawnNico(m);
+        else if (currentTheme === "space") {
+          const localKey = `${m.sender}|${m.text}`;
+          if (m.sender === myName && localShots.has(localKey)) localShots.delete(localKey);
+          else spawnSpaceTarget(m);
+        } else addNormalMessage(m);
+      }
+
+      function scheduleReconnect() {
+        clearTimeout(reconnectTimer);
+        retryCount += 1;
+        reconnectTimer = setTimeout(connect, Math.min(1500 * retryCount, 8000));
+      }
+
+      function connect() {
+        if (socket) { try { socket.close(); } catch (_) {} }
+        clearTimeout(reconnectTimer);
+        setStatus("接続中…", false);
+        sendButton.disabled = true;
+        try { socket = new WebSocket(WS_URL); } catch (_) { scheduleReconnect(); return; }
+        socket.addEventListener("open", () => {
+          retryCount = 0;
+          setStatus("接続中", true);
+          sendButton.disabled = false;
+        });
+        socket.addEventListener("message", (event) => {
+          let data;
+          try { data = JSON.parse(event.data); } catch (_) { return; }
+          (Array.isArray(data) ? data : [data]).forEach(handle);
+        });
+        socket.addEventListener("error", () => setStatus("通信エラー", false));
+        socket.addEventListener("close", () => {
+          setStatus("切断（再接続します）", false);
+          sendButton.disabled = true;
+          scheduleReconnect();
+        });
+      }
+
+      $("composer").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = textInput.value.trim();
+        if (!text || !socket || socket.readyState !== WebSocket.OPEN) return;
+        const name = nameInput.value.trim() || "ゲスト";
+        try {
+          socket.send(JSON.stringify({ text, name }));
+          if (currentTheme === "space") {
+            localShots.add(`${name}|${text}`);
+            spaceShoot({ sender: name, text });
+          }
+          textInput.value = "";
+        } catch (_) { setStatus("送信できませんでした", false); }
+      });
+
+      textInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          $("composer").requestSubmit();
+        }
+      });
+      nameInput.addEventListener("change", () => {
+        try { localStorage.setItem("chat_tools_name", nameInput.value.trim()); } catch (_) {}
+      });
+      $("reconnect").addEventListener("click", connect);
+      $("nicoLoad").addEventListener("click", loadNicoVideo);
+      $("nicoUrl").addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); loadNicoVideo(); } });
+      $("nicoBurst").addEventListener("change", (event) => { if (event.target.checked) startBurst(); else stopBurst(); });
+      try {
+        const savedVideo = localStorage.getItem("nico_background_url");
+        if (savedVideo) $("nicoUrl").value = savedVideo;
+      } catch (_) {}
+      document.querySelectorAll(".theme-tab").forEach((button) => {
+        button.addEventListener("click", () => showTheme(button.dataset.theme));
+      });
+      document.querySelectorAll(".aa-button").forEach((button) => {
+        button.addEventListener("click", () => {
+          const aa = button.dataset.aa;
+          const start = textInput.selectionStart;
+          const end = textInput.selectionEnd;
+          textInput.value = textInput.value.slice(0, start) + aa + textInput.value.slice(end);
+          textInput.focus();
+          textInput.selectionStart = textInput.selectionEnd = start + aa.length;
+        });
+      });
+
+      addSystem("既存のチャットに接続しています…");
+      showTheme(currentTheme);
+      connect();
+    })();
+  </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69d25df0cb0f605',t:'MTc5NzI1MDY3Mg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a69d25df0cb0f605',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
