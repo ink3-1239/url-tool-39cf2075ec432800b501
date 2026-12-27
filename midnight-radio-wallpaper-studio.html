@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0F131C">
+<title>深夜ラジオ壁紙スタジオ — Midnight Radio Wallpaper Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style>
+  :root{
+    --bg:#0F131C; --surface:#161C29; --surface2:#1C2333; --well:#10151F;
+    --line:#2A3348; --line-soft:#222B3E;
+    --ink:#E9EDF6; --muted:#8C95AC; --faint:#5E6880;
+    --cyan:#56CFE1; --coral:#F28482; --lav:#A9A3E6; --slate:#3E4A5D;
+    --amber:#F0B36A; --ok:#6FD9A6;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  .latin{ font-family:"Space Grotesk","Noto Sans JP",sans-serif; }
+  .mono{ font-family:"IBM Plex Mono",monospace; }
+
+  /* ---------- ambient background ---------- */
+  .bg-stack{ position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+  .bg-grid{
+    position:absolute; inset:0;
+    background-image:radial-gradient(rgba(140,155,190,.10) 1px, transparent 1.4px);
+    background-size:26px 26px;
+    mask-image:radial-gradient(ellipse 90% 70% at 50% 20%, #000 30%, transparent 100%);
+  }
+  .glow{ position:absolute; border-radius:50%; filter:blur(90px); opacity:.5; }
+  .glow-a{ width:560px; height:560px; left:-160px; top:-140px; background:radial-gradient(circle, rgba(86,207,225,.16), transparent 65%); animation:drift 22s ease-in-out infinite alternate; }
+  .glow-b{ width:640px; height:640px; right:-220px; top:220px; background:radial-gradient(circle, rgba(242,132,130,.13), transparent 65%); animation:drift 26s ease-in-out infinite alternate-reverse; }
+  .glow-c{ width:520px; height:520px; left:30%; bottom:-260px; background:radial-gradient(circle, rgba(169,163,230,.12), transparent 65%); animation:drift 30s ease-in-out infinite alternate; }
+  @keyframes drift{ from{ transform:translate(0,0) scale(1);} to{ transform:translate(50px,36px) scale(1.12);} }
+  .bg-noise{ position:absolute; inset:0; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E"); }
+
+  /* ---------- scrollbars ---------- */
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-track{ background:#0D1119; }
+  ::-webkit-scrollbar-thumb{ background:#2B3550; border-radius:8px; border:2px solid #0D1119; }
+  ::-webkit-scrollbar-thumb:hover{ background:var(--cyan); }
+  *{ scrollbar-width:thin; scrollbar-color:#2B3550 #0D1119; }
+
+  /* ---------- header ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:50; height:64px;
+    display:flex; align-items:center; gap:14px; padding:0 20px;
+    background:rgba(15,19,28,.86); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .brand{ display:flex; align-items:center; gap:11px; min-width:0; }
+  .brand h1{ font-size:15px; font-weight:900; margin:0; letter-spacing:.04em; white-space:nowrap; }
+  .brand small{ display:block; font-size:9.5px; letter-spacing:.24em; color:var(--muted); font-weight:500; margin-top:1px; }
+  .hbtn{
+    display:inline-flex; align-items:center; gap:7px; height:38px; padding:0 14px;
+    border-radius:10px; border:1px solid var(--line); background:var(--surface2);
+    color:var(--ink); font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap;
+    transition:transform .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease, color .15s ease;
+    font-family:inherit;
+  }
+  .hbtn:hover{ transform:translateY(-1px); border-color:#3B4763; }
+  .hbtn:active{ transform:translateY(0); }
+  .hbtn svg{ flex:none; }
+  .hbtn-ghost{ background:transparent; color:var(--muted); }
+  .hbtn-ghost:hover{ color:var(--coral); border-color:rgba(242,132,130,.5); }
+  .hbtn-ghost.armed{ background:rgba(242,132,130,.14); color:var(--coral); border-color:var(--coral); animation:pulse .9s ease infinite; }
+  @keyframes pulse{ 50%{ box-shadow:0 0 0 5px rgba(242,132,130,.10);} }
+  .hbtn-save{ color:var(--lav); }
+  .hbtn-save:hover{ border-color:rgba(169,163,230,.55); box-shadow:0 4px 18px -6px rgba(169,163,230,.35); }
+  .hbtn-primary{
+    background:linear-gradient(135deg, #56CFE1 0%, #6FE0D8 100%);
+    color:#0B2530; border-color:transparent; box-shadow:0 6px 22px -6px rgba(86,207,225,.55);
+  }
+  .hbtn-primary:hover{ box-shadow:0 8px 28px -6px rgba(86,207,225,.75); border-color:transparent; }
+  .hbtn-primary:disabled{ opacity:.6; cursor:wait; transform:none; }
+  .save-chip{
+    display:inline-flex; align-items:center; gap:7px; height:30px; padding:0 12px;
+    border-radius:999px; border:1px solid var(--line-soft); background:rgba(22,28,41,.7);
+    font-size:11px; color:var(--muted); font-weight:500; white-space:nowrap;
+  }
+  .save-chip .dot{ width:7px; height:7px; border-radius:50%; background:var(--faint); transition:background .2s; }
+  .save-chip.dirty .dot{ background:var(--coral); box-shadow:0 0 8px rgba(242,132,130,.8); }
+  .save-chip.saved .dot{ background:var(--cyan); box-shadow:0 0 8px rgba(86,207,225,.7); }
+
+  /* ---------- layout ---------- */
+  main{
+    display:grid; grid-template-columns:minmax(350px,440px) minmax(0,1fr);
+    gap:36px; max-width:1280px; margin:0 auto; padding:92px 24px 80px;
+  }
+  .preview-col{ position:sticky; top:88px; align-self:start; }
+
+  /* ---------- preview stage ---------- */
+  .stage{
+    position:relative; border-radius:26px; padding:22px;
+    background:linear-gradient(160deg, #171E2D 0%, #12172100 60%), var(--surface);
+    border:1px solid var(--line-soft); overflow:hidden;
+  }
+  .stage::before{
+    content:""; position:absolute; inset:0;
+    background:
+      radial-gradient(420px 300px at 15% 0%, rgba(86,207,225,.09), transparent 65%),
+      radial-gradient(420px 320px at 95% 100%, rgba(242,132,130,.08), transparent 65%);
+    pointer-events:none;
+  }
+  .stage-label{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; position:relative; }
+  .stage-label .live{ display:inline-flex; align-items:center; gap:7px; font-size:10px; letter-spacing:.22em; color:var(--cyan); font-weight:700; }
+  .live-dot{ width:7px; height:7px; border-radius:50%; background:var(--cyan); animation:blink 2s ease infinite; }
+  @keyframes blink{ 50%{ opacity:.25; } }
+  .canvas-frame{
+    position:relative; width:fit-content; margin:0 auto; padding:9px; border-radius:26px;
+    background:#0B0F17; border:1px solid #2B3550;
+    box-shadow:0 30px 70px -30px rgba(0,0,0,.85), 0 0 0 1px rgba(86,207,225,.05), 0 0 60px -18px rgba(86,207,225,.18);
+    animation:frameIn .7s cubic-bezier(.2,.8,.25,1) both;
+  }
+  @keyframes frameIn{ from{ opacity:0; transform:translateY(16px) scale(.97);} to{ opacity:1; transform:none;} }
+  #wallpaper{
+    display:block; width:min(340px, 100%, calc((100vh - 300px) * .45)); min-width:180px;
+    aspect-ratio:9/20; height:auto; border-radius:18px; background:#7C89A0;
+  }
+  .preview-meta{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:16px; position:relative; flex-wrap:wrap; }
+  .spec{ font-size:10.5px; color:var(--muted); letter-spacing:.08em; }
+  .zoom-btn{
+    display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; color:var(--lav);
+    background:transparent; border:1px solid var(--line); border-radius:8px; padding:6px 10px; cursor:pointer;
+    transition:border-color .15s, background .15s; font-family:inherit;
+  }
+  .zoom-btn:hover{ border-color:rgba(169,163,230,.6); background:rgba(169,163,230,.08); }
+  .legend{ display:flex; gap:14px; margin-top:14px; padding-top:14px; border-top:1px dashed var(--line-soft); position:relative; flex-wrap:wrap; }
+  .legend span{ display:inline-flex; align-items:center; gap:7px; font-size:10.5px; color:var(--muted); }
+  .legend i{ width:10px; height:10px; border-radius:3px; display:inline-block; }
+  .hintline{ margin-top:10px; font-size:10.5px; color:var(--faint); line-height:1.7; position:relative; }
+
+  /* ---------- editor ---------- */
+  .editor-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+  .editor-head h2{ margin:0; font-size:19px; font-weight:900; letter-spacing:.03em; }
+  .editor-head .sub{ font-size:10px; letter-spacing:.26em; color:var(--muted); margin-top:3px; }
+  .day-nav{
+    position:sticky; top:64px; z-index:30; display:flex; gap:7px; padding:12px 2px 10px; margin:0 0 16px;
+    background:linear-gradient(rgba(15,19,28,.94), rgba(15,19,28,.86)); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-soft); overflow-x:auto; scrollbar-width:none;
+  }
+  .day-nav::-webkit-scrollbar{ display:none; }
+  .nav-chip{
+    flex:none; width:40px; height:36px; border-radius:10px; border:1px solid var(--line);
+    background:var(--surface); color:var(--muted); font-size:14px; font-weight:700; cursor:pointer;
+    transition:all .15s ease; font-family:inherit;
+  }
+  .nav-chip:hover{ color:var(--ink); border-color:#3B4763; transform:translateY(-1px); }
+  .nav-chip.active{ background:var(--slate); color:var(--lav); border-color:#4A5871; box-shadow:0 4px 14px -6px rgba(0,0,0,.6); }
+
+  .day-card{
+    background:var(--surface); border:1px solid var(--line-soft); border-radius:18px;
+    padding:16px 16px 12px; margin-bottom:16px; scroll-margin-top:136px;
+    animation:rise .55s cubic-bezier(.2,.8,.25,1) both;
+    transition:border-color .2s;
+  }
+  .day-card:hover{ border-color:#2E3950; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(14px);} to{ opacity:1; transform:none;} }
+  .day-head{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .day-badge{
+    width:42px; height:42px; border-radius:12px; background:var(--slate); color:var(--lav);
+    display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:900;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 4px 10px -4px rgba(0,0,0,.5); flex:none;
+  }
+  .day-name{ font-size:14px; font-weight:700; }
+  .day-en{ font-size:9px; letter-spacing:.3em; color:var(--faint); margin-top:2px; }
+  .day-tools{ margin-left:auto; display:flex; align-items:center; gap:9px; }
+  .edited-dot{ width:7px; height:7px; border-radius:50%; background:var(--amber); box-shadow:0 0 8px rgba(240,179,106,.7); opacity:0; transition:opacity .2s; }
+  .edited-dot.on{ opacity:1; }
+  .swap-btn{
+    display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; color:var(--muted);
+    border:1px solid var(--line); background:transparent; border-radius:8px; padding:5px 9px; cursor:pointer;
+    transition:all .15s; font-family:inherit;
+  }
+  .swap-btn:hover{ color:var(--cyan); border-color:rgba(86,207,225,.5); }
+
+  .group-label{ display:flex; align-items:center; gap:8px; margin:10px 0 7px; }
+  .group-label b{ font-size:11px; color:var(--lav); font-weight:700; }
+  .group-label i{ font-style:normal; font-size:8.5px; letter-spacing:.24em; color:var(--faint); }
+  .group-label::after{ content:""; flex:1; height:1px; background:var(--line-soft); }
+
+  .slot{ display:grid; grid-template-columns:28px 72px minmax(0,1fr) 62px; gap:8px; align-items:start; padding:5px 0; }
+  .coltag{
+    height:36px; display:flex; align-items:center; justify-content:center; border-radius:9px;
+    font-size:11px; font-weight:700; color:var(--lav); background:rgba(62,74,93,.5); border:1px solid var(--line-soft);
+  }
+  .coltag.ur{ background:transparent; color:var(--muted); }
+  input[type=text]{
+    width:100%; height:36px; border-radius:9px; border:1px solid var(--line);
+    background:var(--well); color:var(--ink); padding:0 10px; font-size:13px; font-family:inherit;
+    transition:border-color .15s, box-shadow .15s; outline:none;
+  }
+  input[type=text]:hover{ border-color:#34405C; }
+  input[type=text]:focus{ border-color:var(--cyan); box-shadow:0 0 0 3px rgba(86,207,225,.15); }
+  .tin{ font-family:"IBM Plex Mono",monospace; font-size:12.5px; font-weight:600; color:#9FE7F2; text-align:center; padding:0 4px; }
+  .twrap{ min-width:0; }
+  .fitnote{ font-size:9.5px; color:var(--amber); letter-spacing:.06em; text-align:right; padding:3px 2px 0; font-family:"IBM Plex Mono",monospace; }
+  .ctoggle{
+    height:36px; display:flex; align-items:center; justify-content:center; gap:7px;
+    background:var(--well); border:1px solid var(--line); border-radius:999px; padding:0 8px;
+  }
+  .cdot{
+    width:18px; height:18px; border-radius:50%; border:none; cursor:pointer; padding:0;
+    opacity:.32; transition:all .16s ease; flex:none;
+  }
+  .cdot.cy{ background:var(--cyan); }
+  .cdot.co{ background:var(--coral); }
+  .cdot:hover{ opacity:.75; transform:scale(1.1); }
+  .cdot.on{ opacity:1; transform:scale(1.08); box-shadow:0 0 0 2px var(--well), 0 0 0 3.5px rgba(233,237,246,.85), 0 0 12px 1px currentColor; }
+  .cdot.cy.on{ color:rgba(86,207,225,.6); }
+  .cdot.co.on{ color:rgba(242,132,130,.6); }
+
+  .sun-note{ font-size:10.5px; color:var(--faint); margin-top:8px; line-height:1.7; }
+  .editor-foot{ margin-top:22px; padding:14px 16px; border:1px dashed var(--line-soft); border-radius:14px; font-size:10.5px; color:var(--faint); line-height:1.9; }
+  .editor-foot kbd{ font-family:"IBM Plex Mono",monospace; font-size:9.5px; background:var(--surface2); border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 5px; color:var(--muted); }
+
+  /* ---------- toast ---------- */
+  #toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%, 80px); z-index:90;
+    display:flex; align-items:center; gap:9px; padding:11px 18px; border-radius:12px;
+    background:#1A2130; border:1px solid rgba(86,207,225,.45); color:var(--ink);
+    font-size:12.5px; font-weight:700; box-shadow:0 16px 40px -12px rgba(0,0,0,.8), 0 0 24px -8px rgba(86,207,225,.3);
+    opacity:0; transition:transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .3s; pointer-events:none; max-width:92vw;
+  }
+  #toast.show{ transform:translate(-50%,0); opacity:1; }
+  #toast.warn{ border-color:rgba(242,132,130,.55); box-shadow:0 16px 40px -12px rgba(0,0,0,.8), 0 0 24px -8px rgba(242,132,130,.3); }
+
+  /* ---------- dialogs / overlay ---------- */
+  dialog{
+    background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:18px;
+    padding:0; width:min(560px, 92vw); box-shadow:0 40px 100px -20px rgba(0,0,0,.9);
+  }
+  dialog::backdrop{ background:rgba(8,10,16,.72); backdrop-filter:blur(6px); }
+  .dlg-head{ display:flex; align-items:center; justify-content:space-between; padding:18px 20px 0; }
+  .dlg-head h3{ margin:0; font-size:15px; font-weight:900; }
+  .dlg-body{ padding:14px 20px 20px; }
+  .dlg-body p{ font-size:11px; color:var(--muted); line-height:1.8; margin:0 0 10px; }
+  .dlg-body textarea{
+    width:100%; height:280px; resize:vertical; border-radius:12px; border:1px solid var(--line);
+    background:var(--well); color:var(--ink); padding:12px 14px; font-size:12.5px; line-height:1.85;
+    font-family:"IBM Plex Mono","Noto Sans JP",monospace; outline:none;
+  }
+  .dlg-body textarea:focus{ border-color:var(--cyan); box-shadow:0 0 0 3px rgba(86,207,225,.15); }
+  .dlg-actions{ display:flex; justify-content:flex-end; gap:9px; margin-top:14px; }
+  .x-btn{ background:transparent; border:none; color:var(--muted); font-size:18px; cursor:pointer; padding:4px 8px; border-radius:8px; }
+  .x-btn:hover{ color:var(--coral); background:rgba(242,132,130,.1); }
+
+  #zoomOverlay{
+    position:fixed; inset:0; z-index:80; background:rgba(8,10,16,.85); backdrop-filter:blur(8px);
+    display:flex; align-items:center; justify-content:center; cursor:zoom-out;
+    opacity:0; pointer-events:none; transition:opacity .25s;
+  }
+  #zoomOverlay.open{ opacity:1; pointer-events:auto; }
+  #zoomCanvas{ height:92vh; aspect-ratio:9/20; width:auto; max-width:94vw; border-radius:20px; box-shadow:0 40px 120px -20px rgba(0,0,0,.95), 0 0 80px -20px rgba(86,207,225,.25); }
+  .zoom-tip{ position:absolute; bottom:18px; left:50%; transform:translateX(-50%); font-size:11px; color:var(--muted); letter-spacing:.12em; }
+
+  button:focus-visible, input:focus-visible, textarea:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
+  input[type=text]:focus-visible{ outline:none; }
+
+  @media (max-width:1023px){
+    main{ grid-template-columns:1fr; gap:26px; padding-top:84px; }
+    .preview-col{ position:static; }
+    #wallpaper{ width:min(300px, 100%, 76vw); }
+    .day-nav{ top:64px; }
+  }
+  @media (max-width:640px){
+    .brand small{ display:none; }
+    .brand h1{ font-size:13px; }
+    .hbtn{ padding:0 10px; font-size:11.5px; }
+    .hbtn .btn-label-long{ display:none; }
+    .save-chip{ display:none; }
+    header{ gap:8px; padding:0 12px; }
+    .slot{ grid-template-columns:24px 62px minmax(0,1fr) 56px; gap:6px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    *, *::before, *::after{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-stack" aria-hidden="true">
+  <div class="glow glow-a"></div><div class="glow glow-b"></div><div class="glow glow-c"></div>
+  <div class="bg-grid"></div><div class="bg-noise"></div>
+</div>
+
+<header>
+  <div class="brand">
+    <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="38" height="38" rx="11" fill="#1C2333" stroke="#2A3348"/>
+      <rect x="10" y="17" width="4" height="12" rx="2" fill="#56CFE1"/>
+      <rect x="18" y="11" width="4" height="18" rx="2" fill="#A9A3E6"/>
+      <rect x="26" y="20" width="4" height="9" rx="2" fill="#F28482"/>
+      <path d="M12 9.5c4.5-3.4 11.5-3.4 16 0" stroke="#56CFE1" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+    </svg>
+    <div>
+      <h1>深夜ラジオ壁紙スタジオ</h1>
+      <small class="latin">MIDNIGHT RADIO WALLPAPER STUDIO</small>
+    </div>
+  </div>
+  <div style="margin-left:auto; display:flex; align-items:center; gap:9px;">
+    <span class="save-chip" id="saveChip"><span class="dot"></span><span id="saveChipText">デフォルト</span></span>
+    <button class="hbtn hbtn-ghost" id="btnReset" title="初期設定に戻す（LocalStorageも削除）">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      <span id="resetLabel">リセット</span>
+    </button>
+    <button class="hbtn hbtn-save" id="btnSave" title="ブラウザに保存 (Ctrl/⌘+S)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+      <span class="btn-label-long">ブラウザに</span>保存
+    </button>
+    <button class="hbtn hbtn-primary" id="btnDownload" title="1080×2400px のPNGを書き出し">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 5-5m-5 5-5-5"/><path d="M4 21h16"/></svg>
+      <span id="dlLabel">PNG<span class="btn-label-long">壁紙</span>ダウンロード</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- ===================== PREVIEW ===================== -->
+  <aside class="preview-col">
+    <div class="stage">
+      <div class="stage-label">
+        <span class="live latin"><span class="live-dot"></span>LIVE PREVIEW</span>
+        <span class="spec latin">1080 × 2400 · 9:20</span>
+      </div>
+      <div class="canvas-frame">
+        <canvas id="wallpaper" width="1080" height="2400" role="img" aria-label="深夜ラジオ番組表の壁紙プレビュー"></canvas>
+      </div>
+      <div class="preview-meta">
+        <span class="spec latin">FULL-RES PNG · CANVAS 2D · <span id="slotCount">24</span> SLOTS</span>
+        <button class="zoom-btn" id="btnZoom">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
+          拡大表示
+        </button>
+      </div>
+      <div class="legend">
+        <span><i style="background:#56CFE1"></i>Cyan <span class="mono">#56CFE1</span>（TBS系）</span>
+        <span><i style="background:#F28482"></i>Coral <span class="mono">#F28482</span>（ニッポン放送系）</span>
+      </div>
+      <p class="hintline">上部の余白はロック画面の時計・通知エリア用。入力はこのプレビューへ即時反映され、長いタイトルは自動で縮小されます。</p>
+    </div>
+  </aside>
+
+  <!-- ===================== EDITOR ===================== -->
+  <section>
+    <div class="editor-head">
+      <div>
+        <h2>番組スケジュール編集</h2>
+        <div class="sub latin">WEEKLY PROGRAM GRID — MON / SAT + SUN</div>
+      </div>
+      <button class="hbtn" id="btnBulk" title="24行のテキストから一括入力">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        一括貼り付け
+      </button>
+    </div>
+    <nav class="day-nav" id="dayNav" aria-label="曜日ジャンプ"></nav>
+    <div id="editor"></div>
+    <div class="editor-foot">
+      色ドットをクリックして局バーを切り替え（シアン＝TBS系／コーラル＝ニッポン放送系）。「⇄ 入替」でその曜日の4枠の色を一括スワップ。<br>
+      <kbd>Ctrl</kbd>+<kbd>S</kbd> でブラウザ保存 · 保存キー <span class="mono">midnightRadioWallpaper.v1</span> · 書き出しは常に 1080×2400px の実寸です。
+    </div>
+  </section>
+</main>
+
+<!-- bulk paste dialog -->
+<dialog id="bulkDialog" aria-labelledby="bulkTitle">
+  <div class="dlg-head">
+    <h3 id="bulkTitle">24枠を一括貼り付け</h3>
+    <button class="x-btn" id="bulkClose" aria-label="閉じる">✕</button>
+  </div>
+  <div class="dlg-body">
+    <p>1行＝1枠、<b style="color:var(--cyan)">「時刻 スペース 番組名」</b>の形式。順序は 月曜［表24→表25→裏24→裏25］→ 火曜… → 土曜 の24行。空行はスキップ（現在値を維持）、時刻を省くとタイトルのみ更新。バー色は維持されます。</p>
+    <textarea id="bulkText" spellcheck="false" aria-label="一括入力テキスト"></textarea>
+    <div class="dlg-actions">
+      <button class="hbtn hbtn-ghost" id="bulkCancel">キャンセル</button>
+      <button class="hbtn hbtn-primary" id="bulkApply">24枠に適用</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- zoom overlay -->
+<div id="zoomOverlay" role="dialog" aria-label="拡大プレビュー（クリックで閉じる）">
+  <canvas id="zoomCanvas" width="1080" height="2400"></canvas>
+  <span class="zoom-tip latin">CLICK / ESC TO CLOSE — 1080×2400</span>
+</div>
+
+<div id="toast" role="status"><span id="toastIcon">✓</span><span id="toastMsg"></span></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   DATA — exact titles & station colors from the reference image
+============================================================ */
+const COLORS = { cyan:'#56CFE1', coral:'#F28482' };
+const LS_KEY = 'midnightRadioWallpaper.v1';
+const DAY_META = [
+  { kanji:'月', jp:'月曜日', en:'MONDAY' },
+  { kanji:'火', jp:'火曜日', en:'TUESDAY' },
+  { kanji:'水', jp:'水曜日', en:'WEDNESDAY' },
+  { kanji:'木', jp:'木曜日', en:'THURSDAY' },
+  { kanji:'金', jp:'金曜日', en:'FRIDAY' },
+  { kanji:'土', jp:'土曜日', en:'SATURDAY' }
+];
+const DEFAULT_DATA = {
+  days: [
+    { slots:[
+      { t:'24:00', title:'空気階段の踊り場', c:'cyan' },
+      { t:'25:00', title:'伊集院光 深夜の馬鹿力', c:'cyan' },
+      { t:'24:00', title:'FRUITS ZIPPERのANNX', c:'coral' },
+      { t:'25:00', title:'山田裕貴のANN', c:'coral' } ]},
+    { slots:[
+      { t:'24:00', title:'アルコ&ピース D.C.GARAGE', c:'cyan' },
+      { t:'25:00', title:'爆笑問題カーボーイ', c:'cyan' },
+      { t:'24:00', title:'高橋文哉のANNX', c:'coral' },
+      { t:'25:00', title:'サカナクション山口一郎ANN', c:'coral' } ]},
+    { slots:[
+      { t:'24:00', title:'スタンド・バイ・見取り図', c:'cyan' },
+      { t:'25:00', title:'山里亮太の不毛な議論', c:'cyan' },
+      { t:'24:00', title:'JO1のANNX', c:'coral' },
+      { t:'25:00', title:'乃木坂46のANN', c:'coral' } ]},
+    { slots:[
+      { t:'24:00', title:'ハライチのターン！', c:'cyan' },
+      { t:'25:00', title:'おぎやはぎのメガネびいき', c:'cyan' },
+      { t:'24:00', title:'日向坂46正源司陽子ANNX', c:'coral' },
+      { t:'25:00', title:'ナインティナインのANN', c:'coral' } ]},
+    { slots:[
+      { t:'24:00', title:'マイナビ Laughter Night', c:'cyan' },
+      { t:'25:00', title:'霜降り明星のANN', c:'coral' },
+      { t:'24:00', title:'オールナイトニッポンX', c:'coral' },
+      { t:'25:00', title:'バナナマン バナナムーン', c:'cyan' } ]},
+    { slots:[
+      { t:'24:00', title:'SixTONESのANN', c:'coral' },
+      { t:'25:00', title:'オードリーのANN', c:'coral' },
+      { t:'24:00', title:'俺達には土曜日しかない', c:'cyan' },
+      { t:'25:00', title:'東京ポッド許可局', c:'cyan' } ]}
+  ],
+  sunday: '放送休止'
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+let state = clone(DEFAULT_DATA);
+let dirty = false, savedAt = null;
+
+/* ============================================================
+   CANVAS SETUP + roundRect fallback
+============================================================ */
+const W = 1080, H = 2400;
+const canvas = document.getElementById('wallpaper');
+const ctx = canvas.getContext('2d');
+if (!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r){
+    r = Math.min(typeof r === 'number' ? r : (Array.isArray(r)? r[0] : 0), w/2, h/2);
+    this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r);
+    this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r); this.closePath(); return this;
+  };
+}
+const fw = (wt,s) => wt + ' ' + s + 'px "Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif';
+
+/* deterministic RNG → identical linen texture every render/export */
+function mulberry32(a){ return function(){ a|=0; a = a + 0x6D2B79F5 | 0;
+  let t = Math.imul(a ^ a>>>15, 1|a); t = t + Math.imul(t ^ t>>>7, 61|t) ^ t;
+  return ((t ^ t>>>14) >>> 0) / 4294967296; }; }
+
+/* ============================================================
+   LINEN TEXTURE (built once, cached offscreen)
+============================================================ */
+let texture = null;
+function buildTexture(){
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); const rnd = mulberry32(20240401);
+  const base = g.createLinearGradient(0,0,0,H);
+  base.addColorStop(0,'#8792A6'); base.addColorStop(.45,'#7D8AA0'); base.addColorStop(1,'#727E95');
+  g.fillStyle = base; g.fillRect(0,0,W,H);
+  const halo = g.createRadialGradient(540,760,80,540,760,1150);
+  halo.addColorStop(0,'rgba(255,255,255,0.055)'); halo.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = halo; g.fillRect(0,0,W,H);
+  /* woven threads */
+  g.lineWidth = 1;
+  for (let y = 0; y < H; y += 3){
+    const a = .015 + rnd()*.032;
+    g.strokeStyle = rnd() < .5 ? 'rgba(26,34,52,'+a.toFixed(3)+')' : 'rgba(236,241,248,'+(a*.85).toFixed(3)+')';
+    g.beginPath(); g.moveTo(0, y+.5); g.lineTo(W, y+.5); g.stroke();
+  }
+  for (let x = 0; x < W; x += 3){
+    const a = .012 + rnd()*.026;
+    g.strokeStyle = rnd() < .5 ? 'rgba(26,34,52,'+a.toFixed(3)+')' : 'rgba(236,241,248,'+(a*.8).toFixed(3)+')';
+    g.beginPath(); g.moveTo(x+.5, 0); g.lineTo(x+.5, H); g.stroke();
+  }
+  /* slubs — irregular thicker fibres */
+  for (let i = 0; i < 260; i++){
+    const y = rnd()*H, x = rnd()*W, len = 18 + rnd()*85, a = .03 + rnd()*.05;
+    g.lineWidth = 1 + rnd();
+    g.strokeStyle = rnd() < .5 ? 'rgba(24,32,50,'+a.toFixed(3)+')' : 'rgba(240,244,250,'+a.toFixed(3)+')';
+    g.beginPath(); g.moveTo(x,y); g.lineTo(x+len,y); g.stroke();
+  }
+  for (let i = 0; i < 130; i++){
+    const y = rnd()*H, x = rnd()*W, len = 14 + rnd()*60, a = .025 + rnd()*.045;
+    g.lineWidth = 1 + rnd();
+    g.strokeStyle = rnd() < .5 ? 'rgba(24,32,50,'+a.toFixed(3)+')' : 'rgba(240,244,250,'+a.toFixed(3)+')';
+    g.beginPath(); g.moveTo(x,y); g.lineTo(x,y+len); g.stroke();
+  }
+  /* fine grain */
+  const id = g.getImageData(0,0,W,H), d = id.data;
+  for (let i = 0; i < d.length; i += 4){
+    const n = (rnd()*2-1)*5.5;
+    d[i] += n; d[i+1] += n; d[i+2] += n;
+  }
+  g.putImageData(id,0,0);
+  /* vignette */
+  const vg = g.createRadialGradient(540,1180,520,540,1200,1520);
+  vg.addColorStop(0,'rgba(15,21,35,0)'); vg.addColorStop(1,'rgba(15,21,35,0.17)');
+  g.fillStyle = vg; g.fillRect(0,0,W,H);
+  texture = c;
+}
+
+/* ============================================================
+   WALLPAPER GEOMETRY
+============================================================ */
+const GEO = {
+  marginX: 88, badgeW: 94, gapBadge: 16, gapMid: 16,
+  labelY: 545, y0: 575, cardH: 142, step: 152, sunH: 88, radius: 14, barW: 8
+};
+GEO.cardW = (W - GEO.marginX*2 - GEO.badgeW - GEO.gapBadge - GEO.gapMid) / 2;   // 391
+GEO.x1 = GEO.marginX + GEO.badgeW + GEO.gapBadge;                              // 198
+GEO.x2 = GEO.x1 + GEO.cardW + GEO.gapMid;
+
+function fitTitle(text, maxW){
+  let size = 28;
+  ctx.font = fw(700, size);
+  let w = ctx.measureText(text).width;
+  if (w > maxW){
+    size = Math.max(12.5, size * maxW / w);
+    ctx.font = fw(700, size); w = ctx.measureText(text).width;
+    while (w > maxW && size > 12.5){ size -= .5; ctx.font = fw(700, size); w = ctx.measureText(text).width; }
+    if (w > maxW){
+      let t = text;
+      while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+      return { size, text: t + '…', scale: size / 28 };
+    }
+  }
+  return { size, text, scale: size / 28 };
+}
+
+function drawBadge(x, y, w, h, kanji){
+  ctx.save();
+  ctx.shadowColor = 'rgba(14,19,31,.4)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, '#435064'); g.addColorStop(1, '#3A4658');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, 16); ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(x+.75, y+.75, w-1.5, h-1.5, 15); ctx.stroke();
+  ctx.fillStyle = '#ABA5E4'; ctx.font = fw(700, 46);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(kanji, x + w/2, y + h/2 + 3);
+  ctx.restore();
+}
+
+function drawCard(x, y, w, h, slots, timeColW, scales, dayIdx, slotBase){
+  const rowH = h / slots.length, r = GEO.radius;
+  ctx.save();
+  ctx.shadowColor = 'rgba(14,19,31,.38)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 7;
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, '#414D61'); g.addColorStop(1, '#394456');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
+  ctx.shadowColor = 'transparent';
+  /* station bars, clipped to card corners */
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip();
+  slots.forEach((s, i) => {
+    ctx.fillStyle = COLORS[s.c] || COLORS.cyan;
+    ctx.fillRect(x, y + rowH*i, GEO.barW, rowH + .5);
+  });
+  if (slots.length > 1){
+    ctx.strokeStyle = 'rgba(14,19,32,.55)'; ctx.lineWidth = 2;
+    for (let i = 1; i < slots.length; i++){
+      ctx.beginPath(); ctx.moveTo(x + 2, y + rowH*i); ctx.lineTo(x + w - 8, y + rowH*i); ctx.stroke();
+    }
+  }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,.055)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(x+.75, y+.75, w-1.5, h-1.5, r-1); ctx.stroke();
+  /* texts */
+  ctx.textBaseline = 'middle';
+  const titleX = x + 26 + timeColW + 16;
+  const maxW = x + w - 18 - titleX;
+  slots.forEach((s, i) => {
+    const cy = y + rowH*(i + .5) + 1;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(240,244,250,.96)'; ctx.font = fw(500, 27);
+    ctx.fillText(s.t, x + 26, cy);
+    if (s.title){
+      const f = fitTitle(s.title, maxW);
+      ctx.fillStyle = '#F6F8FC'; ctx.font = fw(700, f.size);
+      ctx.fillText(f.text, titleX, cy);
+      if (dayIdx !== undefined) scales[dayIdx + '-' + (slotBase + i)] = f.scale;
+    } else if (dayIdx !== undefined){ scales[dayIdx + '-' + (slotBase + i)] = 1; }
+  });
+  ctx.restore();
+}
+
+function drawMoon(cx, cy, r){
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(-.35);
+  const tip = .96, d = r * .56;
+  const tx = r*Math.cos(tip), ty = r*Math.sin(tip);
+  const r2 = Math.hypot(tx - d, ty), a2 = Math.atan2(ty, tx - d);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, tip, Math.PI*2 - tip, false);
+  ctx.arc(d, 0, r2, -a2, a2, true);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(171,165,230,.22)'; ctx.fill();
+  ctx.strokeStyle = '#ABA5E6'; ctx.lineWidth = 3.2; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.restore();
+}
+
+function drawSunday(y){
+  const x = GEO.x1, w = GEO.x2 + GEO.cardW - GEO.x1, h = GEO.sunH;
+  drawBadge(GEO.marginX, y, GEO.badgeW, h, '日');
+  ctx.save();
+  ctx.shadowColor = 'rgba(14,19,31,.38)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 7;
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, '#414D61'); g.addColorStop(1, '#394456');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, GEO.radius); ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(255,255,255,.055)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(x+.75, y+.75, w-1.5, h-1.5, GEO.radius-1); ctx.stroke();
+  const text = state.sunday || '';
+  try { ctx.letterSpacing = '7px'; } catch(e){}
+  let size = 31;
+  ctx.font = fw(500, size);
+  let tw = ctx.measureText(text).width;
+  const moonW = 36, gap = 20, avail = w - 60 - moonW - gap;
+  if (tw > avail){
+    size = Math.max(13, size * avail / tw);
+    ctx.font = fw(500, size); tw = ctx.measureText(text).width;
+    while (tw > avail && size > 13){ size -= .5; ctx.font = fw(500, size); tw = ctx.measureText(text).width; }
+  }
+  const total = moonW + gap + tw;
+  const sx = x + w/2 - total/2;
+  drawMoon(sx + moonW/2, y + h/2, 17);
+  ctx.fillStyle = 'rgba(241,244,249,.97)'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, sx + moonW + gap, y + h/2 + 2);
+  try { ctx.letterSpacing = '0px'; } catch(e){}
+  ctx.restore();
+}
+
+/* ============================================================
+   MONOLINE ILLUSTRATION — radio · microphone · headphones
+============================================================ */
+const INK = 'rgba(52,63,84,.95)', LAV = '#ABA5E6';
+function line(a,b,c,d){ ctx.beginPath(); ctx.moveTo(a,b); ctx.lineTo(c,d); ctx.stroke(); }
+function circle(x,y,r,fill){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); fill ? ctx.fill() : ctx.stroke(); }
+function ell(x,y,rx,ry,rot,a0,a1){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,rot||0,a0===undefined?0:a0,a1===undefined?Math.PI*2:a1); ctx.stroke(); }
+
+function drawRadio(){
+  ctx.save();
+  ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineWidth = 4.5; ctx.beginPath(); ctx.roundRect(205, 2030, 272, 158, 26); ctx.stroke();
+  ctx.lineWidth = 2.4; ctx.beginPath(); ctx.roundRect(215, 2040, 252, 138, 18); ctx.stroke();
+  /* speaker: horizontal grille under concentric rings */
+  ctx.save();
+  ctx.beginPath(); ctx.arc(287, 2109, 49, 0, Math.PI*2); ctx.clip();
+  ctx.lineWidth = 1.8; ctx.globalAlpha = .75;
+  for (let y = 2062; y <= 2156; y += 8) line(238, y, 336, y);
+  ctx.restore();
+  ctx.lineWidth = 2.6;
+  circle(287, 2109, 49); circle(287, 2109, 37); circle(287, 2109, 25); circle(287, 2109, 13);
+  ctx.fillStyle = INK; circle(287, 2109, 4, true);
+  /* tuning dial */
+  ctx.lineWidth = 2.6; ctx.beginPath(); ctx.roundRect(352, 2062, 98, 34, 6); ctx.stroke();
+  ctx.lineWidth = 1.8;
+  for (let i = 0, x = 361; x <= 441; x += 8, i++){
+    const th = i % 2 ? 8 : 13;
+    line(x, 2091, x, 2091 - th);
+  }
+  ctx.lineWidth = 2.6; line(407, 2065, 407, 2093);
+  /* knobs */
+  ctx.lineWidth = 3;
+  circle(378, 2141, 14); circle(426, 2141, 14);
+  ctx.fillStyle = INK; circle(378, 2141, 3.2, true); circle(426, 2141, 3.2, true);
+  ctx.lineWidth = 2.4;
+  line(378, 2141, 378 + 9*Math.cos(-2.2), 2141 + 9*Math.sin(-2.2));
+  line(426, 2141, 426 + 9*Math.cos(-.9), 2141 + 9*Math.sin(-.9));
+  /* feet */
+  ctx.lineWidth = 4.5;
+  line(243, 2189, 232, 2207); line(439, 2189, 450, 2207);
+  ctx.lineWidth = 3; line(226, 2208, 240, 2208); line(444, 2208, 458, 2208);
+  ctx.restore();
+}
+
+function drawMic(){
+  ctx.save();
+  ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  /* capsule head + mesh */
+  ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(528, 1952, 64, 98, 32); ctx.stroke();
+  ctx.save();
+  ctx.beginPath(); ctx.roundRect(533, 1957, 54, 88, 26); ctx.clip();
+  ctx.lineWidth = 1.6; ctx.globalAlpha = .7;
+  for (let x = 540; x <= 584; x += 8) line(x, 1954, x, 2048);
+  for (let y = 1962; y <= 2044; y += 8) line(530, y, 590, y);
+  ctx.restore();
+  ctx.lineWidth = 3; line(528, 1990, 592, 1990); line(528, 2020, 592, 2020);
+  /* yoke + pivots */
+  ctx.lineWidth = 3.4;
+  ctx.beginPath(); ctx.moveTo(524, 2013); ctx.quadraticCurveTo(519, 2072, 560, 2087); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(596, 2013); ctx.quadraticCurveTo(601, 2072, 560, 2087); ctx.stroke();
+  ctx.lineWidth = 3; circle(524, 2008, 5); circle(596, 2008, 5);
+  /* neck + collar + stand */
+  ctx.lineWidth = 3; line(549, 2050, 553, 2071); line(571, 2050, 567, 2071);
+  ctx.lineWidth = 2.6; ctx.beginPath(); ctx.roundRect(546, 2069, 28, 9, 3); ctx.stroke();
+  ctx.lineWidth = 5; line(560, 2087, 560, 2172);
+  ctx.lineWidth = 2.6; ctx.beginPath(); ctx.roundRect(552, 2097, 16, 12, 3); ctx.stroke();
+  /* base disc */
+  ctx.lineWidth = 4; ell(560, 2186, 52, 12, 0, 0, Math.PI);
+  ctx.lineWidth = 3.4; ell(560, 2176, 52, 12);
+  ctx.lineWidth = 3.4; line(508, 2176, 508, 2186); line(612, 2176, 612, 2186);
+  ctx.restore();
+}
+
+function drawHeadphones(){
+  ctx.save();
+  ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const cx = 790, cy = 2102, a0 = Math.PI + .18, a1 = Math.PI*2 - .18;
+  ctx.lineWidth = 4.5; ctx.beginPath(); ctx.arc(cx, cy, 100, a0, a1); ctx.stroke();
+  ctx.lineWidth = 3;   ctx.beginPath(); ctx.arc(cx, cy, 85, a0 + .02, a1 - .02); ctx.stroke();
+  /* band end caps */
+  const p = (r,a)=>[cx + r*Math.cos(a), cy + r*Math.sin(a)];
+  let A = p(100,a0), B = p(85,a0+.02), C = p(100,a1), D = p(85,a1-.02);
+  ctx.lineWidth = 3.4; line(A[0],A[1],B[0],B[1]); line(C[0],C[1],D[0],D[1]);
+  /* sliders */
+  ctx.lineWidth = 4.5; line(691.5, 2084, 686, 2118); line(888.5, 2084, 894, 2118);
+  ctx.lineWidth = 4; line(686, 2118, 691, 2126); line(894, 2118, 889, 2126);
+  /* ear cups */
+  ctx.lineWidth = 4;   ell(692, 2152, 33, 45, -.18); ell(888, 2152, 33, 45, .18);
+  ctx.lineWidth = 2.5; ell(692, 2152, 19, 31, -.18); ell(888, 2152, 19, 31, .18);
+  ctx.fillStyle = INK; circle(691, 2122, 3, true); circle(889, 2122, 3, true);
+  ctx.restore();
+}
+
+function drawWavesAndNotes(){
+  ctx.save();
+  ctx.lineCap = 'round';
+  /* radiating arcs from the mic */
+  const ox = 560, oy = 1968;
+  const sets = [
+    { r:96,  a:.85 }, { r:124, a:.58 }, { r:152, a:.36 }
+  ];
+  ctx.strokeStyle = LAV; ctx.lineWidth = 3;
+  sets.forEach(s => {
+    ctx.globalAlpha = s.a;
+    ctx.beginPath(); ctx.arc(ox, oy, s.r, Math.PI + .30, Math.PI + 1.15); ctx.stroke();
+    ctx.beginPath(); ctx.arc(ox, oy, s.r, -1.15, -.30); ctx.stroke();
+  });
+  ctx.globalAlpha = .3;
+  ctx.beginPath(); ctx.arc(ox, oy, 178, Math.PI + .58, Math.PI + .82); ctx.stroke();
+  ctx.beginPath(); ctx.arc(ox, oy, 178, -.92, -.68); ctx.stroke();
+  /* beamed eighth notes */
+  ctx.globalAlpha = .95; ctx.fillStyle = LAV; ctx.strokeStyle = LAV;
+  const head = (x,y,rx)=>{ ctx.save(); ctx.translate(x,y); ctx.rotate(-.32);
+    ctx.beginPath(); ctx.ellipse(0,0,rx,rx*.72,0,0,Math.PI*2); ctx.fill(); ctx.restore(); };
+  head(642, 1900, 9); head(678, 1892, 9);
+  ctx.lineWidth = 3.5; line(650.5, 1898, 650.5, 1857); line(686.5, 1890, 686.5, 1849);
+  ctx.lineWidth = 8; line(650.5, 1856, 686.5, 1848);
+  /* single eighth note */
+  head(664, 1986, 8);
+  ctx.lineWidth = 3.4; line(671.5, 1984, 671.5, 1945);
+  ctx.beginPath(); ctx.moveTo(671.5, 1945); ctx.quadraticCurveTo(689, 1952, 684, 1971); ctx.stroke();
+  /* sparkle dots */
+  const dot = (x,y,r,col,al)=>{ ctx.globalAlpha = al; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); };
+  dot(612, 1916, 4, LAV, .9);  dot(748, 1852, 5, LAV, .9); dot(776, 1840, 3, LAV, .65);
+  dot(846, 1976, 4, LAV, .8); dot(700, 1822, 3, LAV, .55);
+  dot(536, 2208, 3.5, INK, .9); dot(866, 2012, 3.5, INK, .9); dot(438, 1984, 3.5, INK, .8);
+  ctx.restore();
+}
+
+/* ============================================================
+   MAIN RENDER
+============================================================ */
+function render(){
+  if (!texture) buildTexture();
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.drawImage(texture, 0, 0);
+  ctx.textBaseline = 'middle';
+
+  /* column headers 表 / 裏 */
+  ctx.fillStyle = 'rgba(226,223,244,.95)'; ctx.font = fw(500, 33); ctx.textAlign = 'center';
+  ctx.fillText('表', GEO.x1 + GEO.cardW/2, GEO.labelY);
+  ctx.fillText('裏', GEO.x2 + GEO.cardW/2, GEO.labelY);
+
+  /* uniform time column width across all slots */
+  ctx.font = fw(500, 27);
+  let timeColW = ctx.measureText('24:00').width;
+  state.days.forEach(d => d.slots.forEach(s => {
+    timeColW = Math.max(timeColW, ctx.measureText(s.t || '').width);
+  }));
+  timeColW = Math.min(timeColW, 150);
+
+  const scales = {};
+  state.days.forEach((d, i) => {
+    const y = GEO.y0 + GEO.step * i;
+    drawBadge(GEO.marginX, y, GEO.badgeW, GEO.cardH, DAY_META[i].kanji);
+    drawCard(GEO.x1, y, GEO.cardW, GEO.cardH, d.slots.slice(0,2), timeColW, scales, i, 0);
+    drawCard(GEO.x2, y, GEO.cardW, GEO.cardH, d.slots.slice(2,4), timeColW, scales, i, 2);
+  });
+  drawSunday(GEO.y0 + GEO.step * 6);
+
+  drawRadio(); drawMic(); drawHeadphones(); drawWavesAndNotes();
+  syncFitNotes(scales);
+  if (zoomOpen) paintZoom();
+}
+
+let rafPending = false;
+function scheduleRender(){
+  if (rafPending) return;
+  rafPending = true;
+  requestAnimationFrame(()=>{ rafPending = false; render(); });
+}
+
+/* font subsetting: canvas needs explicit loads for JP glyphs */
+function allText(){
+  return state.days.map(d => d.slots.map(s => s.t + s.title).join('')).join('') +
+    state.sunday + '月火水木金土日表裏放送休止0123456789:…';
+}
+function ensureFonts(text){
+  if (!document.fonts || !document.fonts.load) return Promise.resolve();
+  const specs = ['500 27px','700 28px','700 46px','500 33px','500 31px'];
+  return Promise.all(specs.map(s =>
+    document.fonts.load(s + ' "Noto Sans JP"', text || allText()).catch(()=>{})
+  )).then(()=>{}).catch(()=>{});
+}
+
+/* ============================================================
+   EDITOR UI
+============================================================ */
+const editorEl = document.getElementById('editor');
+const navEl = document.getElementById('dayNav');
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function slotRow(d, s, slot, side){
+  const sideJp = side === 0 ? '表' : '裏';
+  const label = DAY_META[d].kanji + '曜 ' + sideJp + ' ' + slot.t;
+  return '<div class="slot">' +
+    '<span class="coltag' + (side ? ' ur' : '') + '">' + sideJp + '</span>' +
+    '<input type="text" class="tin" maxlength="7" value="' + esc(slot.t) + '" data-field="time" data-d="' + d + '" data-s="' + s + '" aria-label="' + esc(label) + ' 時刻">' +
+    '<div class="twrap">' +
+      '<input type="text" maxlength="60" value="' + esc(slot.title) + '" data-field="title" data-d="' + d + '" data-s="' + s + '" aria-label="' + esc(label) + ' 番組名" placeholder="番組タイトル">' +
+      '<div class="fitnote" data-note="' + d + '-' + s + '" hidden></div>' +
+    '</div>' +
+    '<div class="ctoggle" role="group" aria-label="' + esc(label) + ' 局バー色">' +
+      '<button type="button" class="cdot cy' + (slot.c === 'cyan' ? ' on' : '') + '" data-color="cyan" data-d="' + d + '" data-s="' + s + '" aria-pressed="' + (slot.c === 'cyan') + '" title="Cyan #56CFE1（TBS系）"></button>' +
+      '<button type="button" class="cdot co' + (slot.c === 'coral' ? ' on' : '') + '" data-color="coral" data-d="' + d + '" data-s="' + s + '" aria-pressed="' + (slot.c === 'coral') + '" title="Coral #F28482（ニッポン放送系）"></button>' +
+    '</div></div>';
+}
+
+function buildEditor(){
+  let html = '';
+  state.days.forEach((day, d) => {
+    const m = DAY_META[d];
+    html += '<article class="day-card" id="day-' + d + '" style="animation-delay:' + (d*55) + 'ms">' +
+      '<div class="day-head">' +
+        '<div class="day-badge">' + m.kanji + '</div>' +
+        '<div><div class="day-name">' + m.jp + '</div><div class="day-en latin">' + m.en + '</div></div>' +
+        '<div class="day-tools">' +
+          '<span class="edited-dot" data-editdot="' + d + '" title="デフォルトから変更あり"></span>' +
+          '<button type="button" class="swap-btn" data-swap="' + d + '" title="この曜日のバー色を一括入替">' +
+            '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>入替</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="group-label"><b>表</b><i class="latin">OMOTE — LEFT CARD</i></div>' +
+      slotRow(d, 0, day.slots[0], 0) + slotRow(d, 1, day.slots[1], 0) +
+      '<div class="group-label"><b>裏</b><i class="latin">URA — RIGHT CARD</i></div>' +
+      slotRow(d, 2, day.slots[2], 1) + slotRow(d, 3, day.slots[3], 1) +
+    '</article>';
+  });
+  html += '<article class="day-card" id="day-6" style="animation-delay:330ms">' +
+    '<div class="day-head">' +
+      '<div class="day-badge">日</div>' +
+      '<div><div class="day-name">日曜日</div><div class="day-en latin">SUNDAY — OFF AIR</div></div>' +
+      '<div class="day-tools"><span class="edited-dot" data-editdot="6" title="デフォルトから変更あり"></span></div>' +
+    '</div>' +
+    '<input type="text" maxlength="30" value="' + esc(state.sunday) + '" data-field="sunday" aria-label="日曜日のテキスト" placeholder="放送休止">' +
+    '<p class="sun-note">三日月アイコンとともに全幅カードの中央に配置されます。例：「放送休止」「メンテナンス」「特別編成」</p>' +
+  '</article>';
+  editorEl.innerHTML = html;
+
+  navEl.innerHTML = DAY_META.map((m,i) =>
+    '<button type="button" class="nav-chip" data-goto="day-' + i + '">' + m.kanji + '</button>'
+  ).join('') + '<button type="button" class="nav-chip" data-goto="day-6">日</button>';
+
+  refreshDayDots();
+  observeSections();
+}
+
+function refreshDayDots(){
+  for (let d = 0; d < 6; d++){
+    const el = editorEl.querySelector('[data-editdot="' + d + '"]');
+    if (el) el.classList.toggle('on', JSON.stringify(state.days[d]) !== JSON.stringify(DEFAULT_DATA.days[d]));
+  }
+  const sun = editorEl.querySelector('[data-editdot="6"]');
+  if (sun) sun.classList.toggle('on', state.sunday !== DEFAULT_DATA.sunday);
+}
+
+function syncFitNotes(scales){
+  editorEl.querySelectorAll('[data-note]').forEach(el => {
+    const s = scales[el.getAttribute('data-note')];
+    if (s !== undefined && s < .995){
+      el.hidden = false;
+      el.textContent = 'AUTO-FIT ×' + s.toFixed(2);
+    } else el.hidden = true;
+  });
+}
+
+/* ---------- state / status ---------- */
+const chip = document.getElementById('saveChip');
+const chipText = document.getElementById('saveChipText');
+function markDirty(){
+  dirty = true;
+  chip.className = 'save-chip dirty';
+  chipText.textContent = '未保存の変更';
+}
+function markSaved(){
+  dirty = false;
+  const t = new Date(savedAt);
+  const hh = String(t.getHours()).padStart(2,'0'), mm = String(t.getMinutes()).padStart(2,'0');
+  chip.className = 'save-chip saved';
+  chipText.textContent = '保存済み ' + hh + ':' + mm;
+}
+function markDefault(){
+  dirty = false; savedAt = null;
+  chip.className = 'save-chip';
+  chipText.textContent = 'デフォルト';
+}
+
+/* ---------- editor events (delegated once) ---------- */
+editorEl.addEventListener('input', e => {
+  const el = e.target.closest('[data-field]');
+  if (!el) return;
+  const f = el.getAttribute('data-field');
+  if (f === 'sunday'){
+    state.sunday = el.value;
+  } else {
+    const d = +el.getAttribute('data-d'), s = +el.getAttribute('data-s');
+    if (f === 'time') state.days[d].slots[s].t = el.value;
+    else {
+      state.days[d].slots[s].title = el.value;
+      ensureFonts(el.value).then(scheduleRender);
+    }
+  }
+  markDirty(); refreshDayDots(); scheduleRender();
+});
+editorEl.addEventListener('click', e => {
+  const cd = e.target.closest('[data-color]');
+  if (cd){
+    const d = +cd.getAttribute('data-d'), s = +cd.getAttribute('data-s'), c = cd.getAttribute('data-color');
+    if (state.days[d].slots[s].c === c) return;
+    state.days[d].slots[s].c = c;
+    const group = cd.parentElement;
+    group.querySelectorAll('.cdot').forEach(b => {
+      const on = b.getAttribute('data-color') === c;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    });
+    markDirty(); refreshDayDots(); scheduleRender();
+    return;
+  }
+  const sw = e.target.closest('[data-swap]');
+  if (sw){
+    const d = +sw.getAttribute('data-swap');
+    state.days[d].slots.forEach(s => s.c = s.c === 'cyan' ? 'coral' : 'cyan');
+    const card = document.getElementById('day-' + d);
+    card.querySelectorAll('.cdot').forEach(b => {
+      const s = +b.getAttribute('data-s');
+      const on = b.getAttribute('data-color') === state.days[d].slots[s].c;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    });
+    markDirty(); refreshDayDots(); scheduleRender();
+    toast('バー色を入替しました（' + DAY_META[d].kanji + '曜）', '⇄');
+  }
+});
+
+/* ---------- day nav + scrollspy ---------- */
+navEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-goto]');
+  if (!b) return;
+  const target = document.getElementById(b.getAttribute('data-goto'));
+  if (target) target.scrollIntoView({ behavior:'smooth', block:'start' });
+});
+let io = null;
+function observeSections(){
+  if (io) io.disconnect();
+  if (!('IntersectionObserver' in window)) return;
+  io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting){
+        navEl.querySelectorAll('.nav-chip').forEach(c =>
+          c.classList.toggle('active', c.getAttribute('data-goto') === en.target.id));
+      }
+    });
+  }, { rootMargin:'-38% 0px -55% 0px', threshold:0 });
+  editorEl.querySelectorAll('.day-card').forEach(s => io.observe(s));
+}
+
+/* ============================================================
+   ACTIONS — save / reset / download / bulk / zoom
+============================================================ */
+const toastEl = document.getElementById('toast');
+const toastMsg = document.getElementById('toastMsg');
+const toastIcon = document.getElementById('toastIcon');
+let toastTimer = null;
+function toast(msg, icon, warn){
+  toastMsg.textContent = msg;
+  toastIcon.textContent = icon || '✓';
+  toastEl.classList.toggle('warn', !!warn);
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> toastEl.classList.remove('show'), 2800);
+}
+
+function validState(o){
+  try{
+    return o && Array.isArray(o.days) && o.days.length === 6 &&
+      o.days.every(d => Array.isArray(d.slots) && d.slots.length === 4 &&
+        d.slots.every(s => typeof s.t === 'string' && typeof s.title === 'string' && (s.c === 'cyan' || s.c === 'coral'))) &&
+      typeof o.sunday === 'string';
+  }catch(e){ return false; }
+}
+function loadStorage(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    if (!validState(parsed.data)) return false;
+    state = parsed.data;
+    savedAt = parsed.savedAt || Date.now();
+    return true;
+  }catch(e){ return false; }
+}
+document.getElementById('btnSave').addEventListener('click', save);
+function save(){
+  try{
+    savedAt = Date.now();
+    localStorage.setItem(LS_KEY, JSON.stringify({ data: state, savedAt }));
+    markSaved();
+    toast('ブラウザに保存しました（次回自動で復元）', '💾');
+  }catch(e){
+    toast('保存に失敗しました：ストレージを確認してください', '⚠', true);
+  }
+}
+
+const btnReset = document.getElementById('btnReset');
+const resetLabel = document.getElementById('resetLabel');
+let resetArmTimer = null;
+btnReset.addEventListener('click', () => {
+  if (!btnReset.classList.contains('armed')){
+    btnReset.classList.add('armed');
+    resetLabel.textContent = 'もう一度クリックで初期化';
+    clearTimeout(resetArmTimer);
+    resetArmTimer = setTimeout(disarmReset, 3500);
+    return;
+  }
+  disarmReset();
+  state = clone(DEFAULT_DATA);
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  markDefault(); buildEditor();
+  ensureFonts().then(scheduleRender);
+  scheduleRender();
+  toast('初期設定（参考画像の番組表）に戻しました', '↺');
+});
+function disarmReset(){
+  btnReset.classList.remove('armed');
+  resetLabel.textContent = 'リセット';
+  clearTimeout(resetArmTimer);
+}
+
+const btnDownload = document.getElementById('btnDownload');
+const dlLabel = document.getElementById('dlLabel');
+btnDownload.addEventListener('click', async () => {
+  btnDownload.disabled = true;
+  const prev = dlLabel.innerHTML;
+  dlLabel.textContent = '書き出し中…';
+  try{
+    await ensureFonts();
+    render();
+    const done = url => {
+      const a = document.createElement('a');
+      a.href = url; a.download = 'midnight-radio-wallpaper_1080x2400.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('PNGを書き出しました（1080×2400px）', '🖼');
+    };
+    if (canvas.toBlob){
+      canvas.toBlob(blob => {
+        if (blob){
+          const url = URL.createObjectURL(blob);
+          done(url);
+          setTimeout(()=> URL.revokeObjectURL(url), 4000);
+        } else done(canvas.toDataURL('image/png'));
+        btnDownload.disabled = false; dlLabel.innerHTML = prev;
+      }, 'image/png');
+    } else {
+      done(canvas.toDataURL('image/png'));
+      btnDownload.disabled = false; dlLabel.innerHTML = prev;
+    }
+  }catch(e){
+    toast('書き出しに失敗しました', '⚠', true);
+    btnDownload.disabled = false; dlLabel.innerHTML = prev;
+  }
+});
+
+/* ---------- bulk paste ---------- */
+const bulkDialog = document.getElementById('bulkDialog');
+const bulkText = document.getElementById('bulkText');
+document.getElementById('btnBulk').addEventListener('click', () => {
+  bulkText.value = state.days.map(d => d.slots.map(s => (s.t + ' ' + s.title).trim()).join('\n')).join('\n');
+  if (typeof bulkDialog.showModal === 'function') bulkDialog.showModal();
+  else bulkDialog.setAttribute('open','');
+  bulkText.focus();
+});
+const closeBulk = () => { if (bulkDialog.close) bulkDialog.close(); else bulkDialog.removeAttribute('open'); };
+document.getElementById('bulkClose').addEventListener('click', closeBulk);
+document.getElementById('bulkCancel').addEventListener('click', closeBulk);
+bulkDialog.addEventListener('click', e => { if (e.target === bulkDialog) closeBulk(); });
+document.getElementById('bulkApply').addEventListener('click', () => {
+  const lines = bulkText.value.split(/\r?\n/).slice(0, 24);
+  let n = 0;
+  lines.forEach((raw, i) => {
+    const ln = raw.trim();
+    if (!ln) return;
+    const d = Math.floor(i/4), s = i%4;
+    const m = ln.match(/^(\d{1,2}:\d{2})\s+(.+)$/);
+    if (m){ state.days[d].slots[s].t = m[1]; state.days[d].slots[s].title = m[2]; }
+    else state.days[d].slots[s].title = ln;
+    n++;
+  });
+  closeBulk();
+  if (n){
+    markDirty(); buildEditor();
+    ensureFonts().then(scheduleRender);
+    scheduleRender();
+    toast(n + '枠を一括適用しました', '📋');
+  } else toast('適用できる行がありませんでした', '⚠', true);
+});
+
+/* ---------- zoom overlay ---------- */
+const zoomOverlay = document.getElementById('zoomOverlay');
+const zoomCanvas = document.getElementById('zoomCanvas');
+let zoomOpen = false;
+function paintZoom(){ zoomCanvas.getContext('2d').drawImage(canvas, 0, 0); }
+document.getElementById('btnZoom').addEventListener('click', () => {
+  render(); paintZoom();
+  zoomOverlay.classList.add('open'); zoomOpen = true;
+});
+zoomOverlay.addEventListener('click', () => { zoomOverlay.classList.remove('open'); zoomOpen = false; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && zoomOpen){ zoomOverlay.classList.remove('open'); zoomOpen = false; }
+  if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')){ e.preventDefault(); save(); }
+});
+
+/* ============================================================
+   INIT
+============================================================ */
+buildTexture();
+const restored = loadStorage();
+buildEditor();
+render();                       // immediate paint with fallback fonts
+ensureFonts().then(render);     // re-render once JP glyphs are ready
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(()=> scheduleRender());
+if (restored){ markSaved(); setTimeout(()=> toast('前回の保存内容を復元しました', '↻'), 500); }
+else markDefault();
+
+})();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a708b5eb7da93ea4',t:'MTc5ODM3ODU0OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a708b5eb7da93ea4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
